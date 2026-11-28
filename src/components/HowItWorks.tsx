@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 const DIAGRAM_FILE = "AI Sales Coach Application Diagram.jpeg";
 const DIAGRAM_SRC = `/${encodeURI(DIAGRAM_FILE)}`;
@@ -31,9 +31,6 @@ function RotateHint() {
   );
 }
 
-/** Phones, upright or sideways. Matches the phone media queries in globals.css. */
-const PHONE_QUERY = "(orientation: portrait) and (max-width: 760px), (orientation: landscape) and (max-height: 500px)";
-
 /** Opens or closes a <dialog> as a modal to match `open`. */
 function useModal(ref: RefObject<HTMLDialogElement | null>, open: boolean) {
   useEffect(() => {
@@ -44,74 +41,46 @@ function useModal(ref: RefObject<HTMLDialogElement | null>, open: boolean) {
   }, [ref, open]);
 }
 
+/**
+ * "How this works": the app diagram, in one dialog that the CSS lays out three ways.
+ * - Desktop and tablets: 80% of the window, Close at the top left, the diagram filling the rest.
+ * - Phones held upright: a pop-up with a heading, the diagram, a rotate hint and Got it.
+ * - Phones turned sideways: like desktop, but full screen.
+ */
 export function HowItWorks({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const viewerRef = useRef<HTMLDialogElement>(null);
-  const [enlarged, setEnlarged] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
   useModal(ref, open);
-  useModal(viewerRef, open && enlarged);
 
   return (
     <dialog
       ref={ref}
       className="how"
-      onClose={(e) => {
-        // React passes the enlarged view's close event up to here too; only react to our own.
-        if (e.target !== e.currentTarget) return;
-        setEnlarged(false);
-        onClose();
+      onClose={onClose}
+      onClick={(e) => {
+        // A click on the dimmed app behind closes it; so does one beside the diagram, in the
+        // layouts with a Close bar (not the upright-phone pop-up, where that's just padding).
+        const target = e.target as Element;
+        const besideDiagram = target.classList.contains("how-body") && barRef.current?.offsetParent != null;
+        if (target === e.currentTarget || besideDiagram) onClose();
       }}
       aria-labelledby="how-title"
     >
-      {/* Only shown on phones turned sideways (by CSS), where the pop-up becomes a full-screen
-          diagram like the desktop enlarged view: Close at the top left, no heading or Got it. */}
-      <div className="viewer-bar how-close-bar">
+      <div className="how-bar" ref={barRef}>
         <button className="btn btn-primary" onClick={onClose}>
           Close ✕
         </button>
       </div>
       {/* Scrolls inside the rounded box, so a scrollbar never squares off the dialog's corners. */}
       <div className="how-body">
+        {/* Hidden except in the upright-phone pop-up, but still names the dialog for screen readers. */}
         <h2 id="how-title">How this works</h2>
-        {/* Enlarges in the app rather than opening a new tab, so learners don't lose their place.
-            Not on phones, where turning the phone is how learners enlarge it. */}
-        <button
-          className="how-diagram"
-          onClick={() => {
-            if (!window.matchMedia(PHONE_QUERY).matches) setEnlarged(true);
-          }}
-          title="Enlarge diagram"
-        >
-          <img src={DIAGRAM_SRC} alt={DIAGRAM_ALT} width={2082} height={902} />
-        </button>
+        <img className="how-diagram" src={DIAGRAM_SRC} alt={DIAGRAM_ALT} width={2082} height={902} />
         <RotateHint />
-        {/* autoFocus so opening the dialog doesn't put a focus ring around the diagram. */}
-        <button className="btn btn-primary" onClick={onClose} autoFocus>
+        <button className="btn btn-primary how-done" onClick={onClose}>
           Got it
         </button>
       </div>
-
-      {/* Enlarged diagram, on top of the pop-up. Close, Escape or a click outside the image returns to it. */}
-      <dialog
-        ref={viewerRef}
-        className="diagram-viewer"
-        aria-label="Enlarged diagram"
-        onClose={() => setEnlarged(false)}
-        onClick={(e) => {
-          if (e.target === e.currentTarget || (e.target as Element).classList.contains("viewer-scroll")) {
-            setEnlarged(false);
-          }
-        }}
-      >
-        <div className="viewer-bar">
-          <button className="btn btn-primary" onClick={() => setEnlarged(false)} autoFocus>
-            Close ✕
-          </button>
-        </div>
-        <div className="viewer-scroll">
-          <img src={DIAGRAM_SRC} alt={DIAGRAM_ALT} width={2082} height={902} />
-        </div>
-      </dialog>
     </dialog>
   );
 }
