@@ -2,17 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { scenarios } from "@/scenarios";
-import { startSession, trackAnswered, trackAttempted } from "@/lib/tracking";
+import { endSession, startSession, trackAnswered, trackAttempted } from "@/lib/tracking";
 import type { Choice, Scenario } from "@/types";
 import { IntroScreen } from "./IntroScreen";
 import { QuestionScreen } from "./QuestionScreen";
 import { FeedbackScreen } from "./FeedbackScreen";
+import { ResultsScreen } from "./ResultsScreen";
 import { HowItWorks } from "./HowItWorks";
 import { SparkleIcon } from "./SparkleIcon";
 
-/** Learners play the scenarios in order: intro, then each scenario's question and feedback. */
+/** Learners play the scenarios in order: intro, each scenario's question and feedback, then results. */
 type Step =
   | { name: "intro" }
+  /** `from`: the feedback screen it was opened from, for Back (unknown after a refresh). */
+  | { name: "results"; from?: { scenario: Scenario; choice: Choice } }
   | { name: "question"; scenario: Scenario }
   /** `restore`: show the remembered feedback (refresh, back/forward) rather than asking for new. */
   | { name: "feedback"; scenario: Scenario; choice: Choice; restore?: boolean };
@@ -22,6 +25,7 @@ function stepFromUrl(): Step {
   const params = new URLSearchParams(window.location.search);
   const screen = params.get("screen");
   const scenario = scenarios.find((s) => s.id === params.get("scenario")) ?? scenarios[0];
+  if (screen === "results") return { name: "results" };
   if (screen === "question") return { name: "question", scenario };
   if (screen === "feedback") {
     const choice = scenario.choices.find((c) => c.id === params.get("choice"));
@@ -31,6 +35,7 @@ function stepFromUrl(): Step {
 }
 
 function urlForStep(step: Step) {
+  if (step.name === "results") return "?screen=results";
   if (step.name === "question") return `?screen=question&scenario=${step.scenario.id}`;
   if (step.name === "feedback") {
     return `?screen=feedback&scenario=${step.scenario.id}&choice=${step.choice.id}`;
@@ -77,6 +82,21 @@ export function CoachApp() {
         />
       );
     }
+    if (step.name === "results") {
+      const last = scenarios[scenarios.length - 1];
+      return (
+        <ResultsScreen
+          onBack={() =>
+            go(step.from ? { name: "feedback", ...step.from, restore: true } : { name: "question", scenario: last })
+          }
+          onStartOver={() => {
+            endSession();
+            startSession();
+            go({ name: "intro" });
+          }}
+        />
+      );
+    }
     const { previous, next } = neighbours(step.scenario);
     if (step.name === "question") {
       return (
@@ -96,7 +116,11 @@ export function CoachApp() {
         choice={step.choice}
         restore={step.restore ?? false}
         onBack={() => go({ name: "question", scenario: step.scenario })}
-        onNext={next ? () => go({ name: "question", scenario: next }) : undefined}
+        next={
+          next
+            ? { label: "Next scenario", onClick: () => go({ name: "question", scenario: next }) }
+            : { label: "See your results", onClick: () => go({ name: "results", from: { scenario: step.scenario, choice: step.choice } }) }
+        }
         onHowItWorks={() => setShowHow(true)}
       />
     );
@@ -112,7 +136,7 @@ export function CoachApp() {
       </header>
 
       {step && (
-        <main key={step.name === "intro" ? "intro" : `${step.name}:${step.scenario.id}`}>
+        <main key={"scenario" in step ? `${step.name}:${step.scenario.id}` : step.name}>
           {screen()}
         </main>
       )}

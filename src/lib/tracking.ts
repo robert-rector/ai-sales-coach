@@ -71,6 +71,21 @@ function send(session: Session, event: Record<string, unknown>): Promise<unknown
   }).catch(() => {});
 }
 
+/** Each scenario's first answer in this pass, for the results screen: { scenarioId: choiceId }. */
+export function firstChoices(): Record<string, string> {
+  return loadSession()?.firstChoices ?? {};
+}
+
+/** Ends this pass, so the next startSession() begins a new registration (Start over). */
+export function endSession() {
+  memorySession = null;
+  try {
+    window.sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    // Clearing the in-memory copy is enough.
+  }
+}
+
 /** Starts a registration when the app opens (sending "initialized"), unless one is under way. */
 export function startSession() {
   if (loadSession()) return;

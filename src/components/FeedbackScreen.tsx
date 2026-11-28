@@ -14,14 +14,14 @@ interface Props {
   /** Show this choice's remembered feedback, if any, instead of asking for new. */
   restore: boolean;
   onBack: () => void;
-  /** Go on to the next scenario; absent on the last one. */
-  onNext?: () => void;
+  /** Where to go next ("Next scenario", or "See your results" after the last one). */
+  next: { label: string; onClick: () => void };
   onHowItWorks: () => void;
 }
 
 type Status = "loading" | "streaming" | "complete" | "error" | "limited";
 
-export function FeedbackScreen({ scenario, choice, restore, onBack, onNext, onHowItWorks }: Props) {
+export function FeedbackScreen({ scenario, choice, restore, onBack, next, onHowItWorks }: Props) {
   const [status, setStatus] = useState<Status>("loading");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -165,11 +165,9 @@ export function FeedbackScreen({ scenario, choice, restore, onBack, onNext, onHo
         <div className="screen-footer">
           <div className="footer-nav">
             <BackButton onClick={onBack} />
-            {onNext && (
-              <NextButton onClick={onNext} className={`reveal ${done ? "is-visible" : ""}`}>
-                Next scenario
-              </NextButton>
-            )}
+            <NextButton onClick={next.onClick} className={`reveal ${done ? "is-visible" : ""}`}>
+              {next.label}
+            </NextButton>
           </div>
           <button
             className={`btn btn-link how-link reveal ${done ? "is-visible" : ""}`}

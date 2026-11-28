@@ -120,7 +120,8 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
    on the scenario (question) screens is larger too. */
 @media (min-width: 761px) {
   .screen.question .avatar,
-  .screen.feedback .avatar { width: 112px; height: 112px; }
+  .screen.feedback .avatar,
+  .screen.results .speaker > .avatar { width: 112px; height: 112px; }
   .screen.question .avatar-sm { width: 95px; height: 95px; }
 }
 
@@ -307,6 +308,42 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
   margin-top: 18px;
 }
 .help-icon { width: 20px; height: 20px; flex-shrink: 0; }
+
+/* Results: Alex's summary, then a card per call. The cards' space is reserved while hidden,
+   so the footer doesn't move when they fade in. */
+.screen.results { display: flex; flex-direction: column; }
+.screen.results .speaker { margin-bottom: 24px; }
+.results-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
+.result-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.result-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; }
+.result-title { font-weight: 600; }
+.result-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--bg);
+  color: var(--muted);
+}
+.result-badge.is-right { background: var(--teal-wash); color: var(--teal-dark); }
+.result-quote {
+  border-left: 4px solid var(--border);
+  padding: 2px 0 2px 14px;
+  margin-top: 14px;
+  color: var(--muted);
+}
+.result-quote.is-recommended { border-left-color: var(--teal-tint); }
+.result-quote .label { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
+.result-quote p { margin: 2px 0 0; font-style: italic; }
+.results-tip { margin: 6px 0 0; }
 .help-icon-circle { fill: var(--teal-dark); }
 .help-icon-mark { stroke: var(--surface); }
 .help-icon-dot { fill: var(--surface); }
