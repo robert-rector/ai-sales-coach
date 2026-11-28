@@ -22,6 +22,7 @@
     },
     {
       "id": "explore_cost_of_status_quo",
+      "recommended": true,
       "text": "That’s a fair concern. Switching is real work. When you say it isn’t perfect, where does it slow your team down most?",
       "intent": "Validates the concern about change, then picks up on Bill’s own words to uncover pain he already admits exists."
     }

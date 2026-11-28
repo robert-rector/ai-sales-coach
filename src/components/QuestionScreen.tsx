@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Choice, Scenario } from "../types";
 import { BackButton } from "./BackButton";
 import { StreamedLines } from "./StreamedLines";
@@ -8,18 +8,23 @@ const CHOICES_DELAY_MS = 1000;
 
 interface Props {
   scenario: Scenario;
-  onChoose: (choice: Choice) => void;
+  /** `decisionMs`: how long the learner took, from the choices becoming clickable. */
+  onChoose: (choice: Choice, decisionMs: number) => void;
   onBack: () => void;
 }
 
 export function QuestionScreen({ scenario, onChoose, onBack }: Props) {
   const [linesDone, setLinesDone] = useState(false);
   const [ready, setReady] = useState(false);
+  const readyAt = useRef(0);
   const { coach, prospect } = scenario;
 
   useEffect(() => {
     if (!linesDone) return;
-    const id = window.setTimeout(() => setReady(true), CHOICES_DELAY_MS);
+    const id = window.setTimeout(() => {
+      readyAt.current = Date.now();
+      setReady(true);
+    }, CHOICES_DELAY_MS);
     return () => window.clearTimeout(id);
   }, [linesDone]);
 
@@ -54,7 +59,7 @@ export function QuestionScreen({ scenario, onChoose, onBack }: Props) {
           <button
             key={choice.id}
             className="choice"
-            onClick={() => onChoose(choice)}
+            onClick={() => onChoose(choice, Date.now() - readyAt.current)}
             disabled={!ready}
           >
             “{choice.text}”

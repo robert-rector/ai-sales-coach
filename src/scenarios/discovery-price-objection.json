@@ -17,6 +17,7 @@
     },
     {
       "id": "curious_probe",
+      "recommended": true,
       "text": "That’s fair. What’s been missing from what you’ve seen so far?",
       "intent": "Acknowledges the concern and asks a curious, open-ended question to uncover what Sarah values."
     },

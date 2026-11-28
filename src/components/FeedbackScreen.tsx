@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { RateLimitError, streamCoaching } from "@/lib/coach";
 import { loadFeedback, saveFeedback } from "@/lib/feedbackCache";
+import { feedbackTracking, trackFeedbackReceived } from "@/lib/tracking";
 import { useWordStream } from "@/hooks/useWordStream";
 import type { Choice, Scenario } from "@/types";
 import { CheckIcon, CopyIcon, HelpIcon, RegenerateIcon } from "./ActionIcons";
@@ -56,9 +57,11 @@ export function FeedbackScreen({ scenario, choice, restore, onBack, onNext, onHo
         setStatus("streaming");
       },
       controller.signal,
+      feedbackTracking(scenario.id),
     )
       .then((text) => {
         saveFeedback(scenario.id, choice.id, text);
+        trackFeedbackReceived(scenario.id);
         setStatus("complete");
       })
       .catch((err) => {

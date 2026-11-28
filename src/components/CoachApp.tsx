@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { scenarios } from "@/scenarios";
+import { startSession, trackAnswered, trackAttempted } from "@/lib/tracking";
 import type { Choice, Scenario } from "@/types";
 import { IntroScreen } from "./IntroScreen";
 import { QuestionScreen } from "./QuestionScreen";
@@ -48,6 +49,7 @@ export function CoachApp() {
   const [showHow, setShowHow] = useState(false);
 
   useEffect(() => {
+    startSession();
     const initial = stepFromUrl();
     // Tidy the address if it named a screen, scenario or choice that doesn't exist.
     window.history.replaceState(null, "", urlForStep(initial));
@@ -57,7 +59,10 @@ export function CoachApp() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
+  // In-app navigation. (Refreshes and back/forward restore a screen without going through
+  // here, so they aren't tracked as new attempts.)
   const go = (next: Step) => {
+    if (next.name === "question") trackAttempted(next.scenario.id);
     window.history.pushState(null, "", urlForStep(next));
     setStep(next);
   };
@@ -77,7 +82,10 @@ export function CoachApp() {
       return (
         <QuestionScreen
           scenario={step.scenario}
-          onChoose={(choice) => go({ name: "feedback", scenario: step.scenario, choice })}
+          onChoose={(choice, decisionMs) => {
+            trackAnswered(step.scenario.id, choice.id, decisionMs);
+            go({ name: "feedback", scenario: step.scenario, choice });
+          }}
           onBack={() => go(previous ? { name: "question", scenario: previous } : { name: "intro" })}
         />
       );

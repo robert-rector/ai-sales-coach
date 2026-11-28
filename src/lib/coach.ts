@@ -6,17 +6,19 @@ export class RateLimitError extends Error {
 /**
  * Streams coaching feedback from the app's /api/coach route.
  * `onText` receives the full text received so far each time a new piece arrives.
+ * `tracking` lets the server send the xAPI "received feedback" statement (see lib/tracking).
  */
 export async function streamCoaching(
   scenarioId: string,
   choiceId: string,
   onText: (textSoFar: string) => void,
   signal?: AbortSignal,
+  tracking?: object,
 ): Promise<string> {
   const res = await fetch("/api/coach", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ scenarioId, choiceId }),
+    body: JSON.stringify({ scenarioId, choiceId, tracking }),
     signal,
   });
   if (res.status === 429) throw new RateLimitError("Usage limit reached");

@@ -8,6 +8,8 @@ export interface Choice {
   text: string;
   /** What this response does, in the designer's words. Given to the AI coach, never shown to the learner. */
   intent: string;
+  /** The scenario's best response (one per scenario). Used for xAPI tracking, never shown to the learner. */
+  recommended?: boolean;
 }
 
 export interface Scenario {

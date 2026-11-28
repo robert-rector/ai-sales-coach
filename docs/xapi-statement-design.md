@@ -2,7 +2,7 @@
 
 This document defines the xAPI statements the AI Sales Coach sends to a Learning Record Store (LRS). It covers the two current scenarios: Sarah (price objection) and Bill (status-quo objection).
 
-It is a design spec. Nothing in it is implemented yet.
+It began as a design spec and is now implemented: see [Implementation](#implementation).
 
 ## Goals
 
@@ -119,8 +119,8 @@ The examples below leave out the actor, registration and category, which are the
     "id": "https://www.robert-rector.com/xapi/ai-sales-coach/activities/scenarios/discovery-price-objection",
     "definition": {
       "type": "http://adlnet.gov/expapi/activities/simulation",
-      "name": { "en-US": "Handling Objections: Sarah (price)" },
-      "description": { "en-US": "Discovery call. Sarah says two other vendors are cheaper and asks why she should keep talking." }
+      "name": { "en-US": "Handling Objections: Sarah" },
+      "description": { "en-US": "You’re a sales rep running a discovery call with a potential client, Sarah, who’s evaluating software like yours. Midway through, Sarah says: “Honestly, we’ve already looked at two other vendors who do this cheaper. Why should we even keep talking?”" }
     }
   },
   "context": {
@@ -142,8 +142,8 @@ This is the core statement. The question is a standard `choice` interaction, and
     "id": "https://www.robert-rector.com/xapi/ai-sales-coach/activities/scenarios/discovery-price-objection/question",
     "definition": {
       "type": "http://adlnet.gov/expapi/activities/cmi.interaction",
-      "name": { "en-US": "Sarah: response to the price objection" },
-      "description": { "en-US": "Honestly, we’ve already looked at two other vendors who do this cheaper. Why should we even keep talking? How will you respond?" },
+      "name": { "en-US": "Handling Objections: Sarah, your response" },
+      "description": { "en-US": "“Honestly, we’ve already looked at two other vendors who do this cheaper. Why should we even keep talking?” How will you respond?" },
       "interactionType": "choice",
       "correctResponsesPattern": ["curious_probe"],
       "choices": [
@@ -173,7 +173,7 @@ This is the core statement. The question is a standard `choice` interaction, and
 }
 ```
 
-- **`success`**: whether the response is the scenario's recommended one (see [Data changes needed](#data-changes-needed)).
+- **`success`**: whether the response is the scenario's recommended one (see [Recommended responses](#recommended-responses)).
 - **`duration`**: time from when the choices became clickable to the click. It doesn't count the scripted lines that play first, so it measures decision time only.
 - **`attempt`**: on a second pass, after Back and choosing again, this is 2. That is what separates first-try judgement from trial and error.
 
@@ -190,7 +190,7 @@ The server sends this statement from `/api/coach` once Gemini's stream finishes.
     "id": "https://www.robert-rector.com/xapi/ai-sales-coach/activities/scenarios/discovery-price-objection/coaching",
     "definition": {
       "type": "https://www.robert-rector.com/xapi/ai-sales-coach/activity-types/ai-coaching",
-      "name": { "en-US": "Coach Alex’s feedback: Sarah scenario" }
+      "name": { "en-US": "Coach Alex’s feedback: Sarah" }
     }
   },
   "result": {
@@ -254,9 +254,9 @@ The UUID is created once per browser and kept in `localStorage`, so return visit
 
 When the app is launched from an LMS through **cmi5** (a later phase), the LMS supplies the real actor and registration in the launch URL. Those replace the anonymous ones, and the statements themselves don't change.
 
-## Data changes needed
+## Recommended responses
 
-Each scenario needs to mark its recommended response. Without it, `success` and `correctResponsesPattern` can't be filled in. The proposal is a `recommended` flag on the choice:
+Each scenario marks its recommended response with a `recommended` flag on the choice. This flag fills in `success` and `correctResponsesPattern`:
 
 ```json
 { "id": "curious_probe", "recommended": true, "text": "…", "intent": "…" }
@@ -269,10 +269,14 @@ Each scenario needs to mark its recommended response. Without it, `success` and 
 
 Like `intent`, the flag is never shown to the learner.
 
-## Implementation outline (phase 2)
+## Implementation
 
-1. **Configuration.** Add `LRS_ENDPOINT`, `LRS_KEY` and `LRS_SECRET` as server environment variables, next to `GEMINI_API_KEY`.
-2. **Tracking route.** Add `/api/track`. The browser posts `{ event, scenarioId, choiceId?, actor, registration, attempt?, durationMs? }`. The server checks the IDs against the scenario files, builds the statement with a fresh statement `id` and `timestamp`, and posts it to the LRS.
-3. **Coach route.** `/api/coach` accepts `actor`, `registration`, `attempt` and `generation`, and sends *received feedback* after the stream finishes.
-4. **Browser.** The browser creates the actor and registration, and keeps the attempt counts per scenario and which scenarios are complete in `sessionStorage`. It reports each event without waiting for a reply.
-5. **LRS.** Start with a free LRS, such as SCORM Cloud, Veracity Learning or Yet Analytics SQL LRS, to see the statements arrive. The phase 3 dashboard reads from there.
+| Part | File | What it does |
+|---|---|---|
+| Statement builder | `src/lib/xapi.ts` | Builds each statement from the scenario data and posts it to the LRS. Server only. |
+| Tracking route | `src/app/api/track/route.ts` | Receives events from the browser (IDs only), checks them against the scenario files and sends the statement. |
+| Coach route | `src/app/api/coach/route.ts` | Sends *received feedback* after the feedback finishes streaming, using Next.js `after()` so the learner never waits on it. Nothing is sent if the learner leaves before it finishes. |
+| Browser tracking | `src/lib/tracking.ts` | Keeps the anonymous learner ID, the registration, attempt counts and completed scenarios, and reports events fire-and-forget. |
+
+- **Configuration.** The LRS connection comes from three server environment variables: `LRS_ENDPOINT`, `LRS_KEY` and `LRS_SECRET`. If any is missing, the app works as normal and skips tracking.
+- **Statement order.** The tracking route replies only after the LRS has stored the statement. The course's *completed* statement is sent once the last scenario's has been stored, so the LRS records them in the order they happened.
