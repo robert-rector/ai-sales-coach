@@ -116,10 +116,11 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
 .avatar { width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; }
 .avatar-lg { width: 112px; height: 112px; }
 .avatar-sm { width: 50px; height: 50px; } /* the prospect (Sarah, Bill) beside their speech bubble */
-/* Desktop: bigger avatars on the scenario (question) and feedback screens. */
+/* Desktop: Alex is the same size on every screen as on the intro (.avatar-lg); the prospect
+   on the scenario (question) screens is larger too. */
 @media (min-width: 761px) {
   .screen.question .avatar,
-  .screen.feedback .avatar { width: 80px; height: 80px; }
+  .screen.feedback .avatar { width: 112px; height: 112px; }
   .screen.question .avatar-sm { width: 63px; height: 63px; }
 }
 
