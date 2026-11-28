@@ -384,7 +384,10 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
   .how-bar { padding: 8px 10px; grid-template-columns: auto 1fr; gap: 8px; }
   /* Too narrow to centre across the bar, so it centres in the space beside Close. */
   .how-title { font-size: 17px; }
-  .how-bar .btn { padding: 6px 14px; font-size: 0.85em; }
+  .how-bar .btn { padding: 4.5px 10.5px; font-size: 0.64em; }
+  /* Invisible padding around it, so the small button is still easy to tap. */
+  .how-bar .btn { position: relative; }
+  .how-bar .btn::after { content: ""; position: absolute; inset: -10px; }
   .how-body { display: block; flex: none; }
   .how-diagram { height: auto; }
   .rotate-hint {
