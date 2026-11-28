@@ -364,7 +364,7 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
 .how-title { text-align: center; margin: 0; }
 /* Bigger on desktop and tablets, where there's room (not phones, upright or sideways). */
 @media (min-width: 761px) and (min-height: 501px) {
-  .how-title { font-size: 28px; }
+  .how-title { font-size: 42px; }
 }
 .how-diagram {
   display: block;
@@ -413,5 +413,6 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
     border-radius: 0;
   }
   .how-bar { padding: 6px max(12px, env(safe-area-inset-left)); }
+  .how-title { font-size: 30px; }
   .how-body { padding: 8px max(12px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-bottom)); }
 }
