@@ -343,6 +343,8 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
 }
 .how[open] { display: flex; flex-direction: column; }
 .how::backdrop { background: rgb(0 0 0 / 0.3); }
+/* Lock the app page behind while it's open, so the page's scrollbar doesn't show beside it. */
+html:has(dialog.how[open]) { overflow: hidden; }
 /* Close on the left, the heading centred across the whole bar (the empty third column balances it). */
 .how-bar {
   display: grid;
