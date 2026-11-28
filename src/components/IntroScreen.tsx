@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import intro from "@/content/intro.json";
 import type { Scenario } from "../types";
 import { StreamedLines } from "./StreamedLines";
@@ -7,30 +7,6 @@ import { StreamedLines } from "./StreamedLines";
 const ENTRANCE_MS = 1600;
 /** How long after the last intro line finishes before Get Started fades in. */
 const BUTTON_DELAY_MS = 1000;
-
-/** Title whose letters rise in one after another. Screen readers get the plain text. */
-function AnimatedTitle({ text }: { text: string }) {
-  let index = 0;
-  return (
-    <h1>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden="true">
-        {text.split(" ").map((word, w) => (
-          <span key={w}>
-            {w > 0 && " "}
-            <span className="title-word">
-              {[...word].map((letter, l) => (
-                <span key={l} className="title-letter" style={{ "--i": index++ } as CSSProperties}>
-                  {letter}
-                </span>
-              ))}
-            </span>
-          </span>
-        ))}
-      </span>
-    </h1>
-  );
-}
 
 export function IntroScreen({ scenario, onStart }: { scenario: Scenario; onStart: () => void }) {
   const [entered, setEntered] = useState(false);
@@ -53,7 +29,7 @@ export function IntroScreen({ scenario, onStart }: { scenario: Scenario; onStart
       <div className="avatar-entrance">
         <img className="avatar avatar-lg" src={scenario.coach.avatar} alt="" />
       </div>
-      <AnimatedTitle text={scenario.title} />
+      <h1 className="intro-title">{scenario.title}</h1>
       <div className="intro-lines">
         {entered && (
           <StreamedLines
