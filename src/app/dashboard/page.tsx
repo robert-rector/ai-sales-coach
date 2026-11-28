@@ -201,7 +201,7 @@ export default async function DashboardPage() {
       )}
 
       <p className="dash-footer">
-        How the data is captured: <a href={DESIGN_DOC}>xAPI statement design</a>.
+        How the data is captured: <a href={DESIGN_DOC} target="_blank" rel="noopener noreferrer">xAPI statement design</a>.
       </p>
     </div>
   );
