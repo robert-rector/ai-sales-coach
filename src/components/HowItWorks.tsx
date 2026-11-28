@@ -59,7 +59,7 @@ export function HowItWorks({ open, onClose }: { open: boolean; onClose: () => vo
         const target = e.target as Element;
         if (target === e.currentTarget || target.classList.contains("how-body")) onClose();
       }}
-      aria-label="How this works"
+      aria-labelledby="how-title"
     >
       <div className="how-bar">
         <button className="btn btn-primary" onClick={onClose}>
@@ -67,6 +67,7 @@ export function HowItWorks({ open, onClose }: { open: boolean; onClose: () => vo
         </button>
       </div>
       <div className="how-body">
+        <h2 id="how-title" className="how-title">How the App Works</h2>
         <img className="how-diagram" src={DIAGRAM_SRC} alt={DIAGRAM_ALT} width={2082} height={902} />
         <RotateHint />
       </div>
