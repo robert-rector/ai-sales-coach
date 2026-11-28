@@ -20,6 +20,8 @@ interface Session {
   attempts: Record<string, number>;
   /** The first answer in each scenario (decides whether it was "got right first time"). */
   firstChoices: Record<string, string>;
+  /** The latest answer in each scenario (shown on the results screen if it changed). */
+  lastChoices?: Record<string, string>;
   /** When each scenario was first attempted. */
   attemptedAt: Record<string, number>;
   /** Feedback received so far for each answer, keyed "scenarioId:attempt". */
@@ -71,9 +73,10 @@ function send(session: Session, event: Record<string, unknown>): Promise<unknown
   }).catch(() => {});
 }
 
-/** Each scenario's first answer in this pass, for the results screen: { scenarioId: choiceId }. */
-export function firstChoices(): Record<string, string> {
-  return loadSession()?.firstChoices ?? {};
+/** Each scenario's first and latest answers in this pass, for the results screen. */
+export function answers(): { first: Record<string, string>; last: Record<string, string> } {
+  const session = loadSession();
+  return { first: session?.firstChoices ?? {}, last: session?.lastChoices ?? {} };
 }
 
 /** Ends this pass, so the next startSession() begins a new registration (Start over). */
@@ -118,6 +121,7 @@ export function trackAnswered(scenarioId: string, choiceId: string, durationMs: 
   const attempt = (session.attempts[scenarioId] ?? 0) + 1;
   session.attempts[scenarioId] = attempt;
   session.firstChoices[scenarioId] ??= choiceId;
+  session.lastChoices = { ...session.lastChoices, [scenarioId]: choiceId };
   saveSession(session);
   send(session, { event: "answered", scenarioId, choiceId, attempt, durationMs });
 }

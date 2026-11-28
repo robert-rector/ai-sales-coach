@@ -343,6 +343,7 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
 .result-quote.is-recommended { border-left-color: var(--teal-tint); }
 .result-quote .label { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
 .result-quote p { margin: 2px 0 0; font-style: italic; }
+.result-note { margin: 10px 0 0 18px; font-size: 14px; color: var(--muted); }
 .results-tip { margin: 6px 0 0; }
 .help-icon-circle { fill: var(--teal-dark); }
 .help-icon-mark { stroke: var(--surface); }

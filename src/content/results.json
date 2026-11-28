@@ -5,6 +5,10 @@
     "some": "You chose the recommended response first time in {count} of {total} calls.",
     "none": "Neither first response was the recommended one, but that’s exactly what practice is for."
   },
-  "lead": "Here’s how your first response compared in each call:",
+  "lead": "Here’s how you did in each call:",
+  "triedAgain": {
+    "recommended": "After the feedback, you tried again and chose the recommended response.",
+    "other": "After the feedback, you tried again with “{choice}”"
+  },
   "tip": "Whatever the objection, the strongest replies acknowledge the concern, then ask a question that gets the prospect talking."
 }

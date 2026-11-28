@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import results from "@/content/results.json";
 import { scenarios } from "@/scenarios";
-import { firstChoices } from "@/lib/tracking";
+import { answers as readAnswers } from "@/lib/tracking";
 import { BackButton } from "./BackButton";
 import { CheckIcon } from "./ActionIcons";
 import { StreamedLines } from "./StreamedLines";
@@ -19,7 +19,7 @@ export function ResultsScreen({ onBack, onStartOver }: Props) {
   const [linesDone, setLinesDone] = useState(false);
   const [ready, setReady] = useState(false);
   // Read once, on the client (this screen only renders after the app has mounted).
-  const [answers] = useState(firstChoices);
+  const [answers] = useState(readAnswers);
 
   useEffect(() => {
     if (!linesDone) return;
@@ -28,9 +28,12 @@ export function ResultsScreen({ onBack, onStartOver }: Props) {
   }, [linesDone]);
 
   const rows = scenarios.map((scenario) => {
-    const first = scenario.choices.find((c) => c.id === answers[scenario.id]);
+    const first = scenario.choices.find((c) => c.id === answers.first[scenario.id]);
+    const last = scenario.choices.find((c) => c.id === answers.last[scenario.id]);
     const recommended = scenario.choices.find((c) => c.recommended);
-    return { scenario, first, recommended, right: !!first?.recommended };
+    // Only mentioned if they went back after the feedback and picked something different.
+    const changedTo = last && first && last.id !== first.id ? last : undefined;
+    return { scenario, first, changedTo, recommended, right: !!first?.recommended };
   });
   const count = rows.filter((r) => r.right).length;
   const total = rows.length;
@@ -58,7 +61,7 @@ export function ResultsScreen({ onBack, onStartOver }: Props) {
       </div>
 
       <div className={`results-list reveal ${ready ? "is-visible" : ""}`}>
-        {rows.map(({ scenario, first, recommended, right }) => (
+        {rows.map(({ scenario, first, changedTo, recommended, right }) => (
           <div key={scenario.id} className="result-card">
             <div className="result-head">
               <img className="avatar avatar-sm" src={scenario.prospect.avatar} alt="" />
@@ -70,9 +73,16 @@ export function ResultsScreen({ onBack, onStartOver }: Props) {
             </div>
             {first && (
               <div className={`result-quote ${right ? "is-recommended" : ""}`}>
-                <span className="label">You said first</span>
+                <span className="label">Your answer</span>
                 <p>“{first.text}”</p>
               </div>
+            )}
+            {changedTo && (
+              <p className="result-note">
+                {changedTo.recommended
+                  ? results.triedAgain.recommended
+                  : results.triedAgain.other.replace("{choice}", changedTo.text)}
+              </p>
             )}
             {!right && recommended && (
               <div className="result-quote is-recommended">
