@@ -65,9 +65,9 @@ export function HowItWorks({ open, onClose }: { open: boolean; onClose: () => vo
         <button className="btn btn-primary" onClick={onClose}>
           Close ✕
         </button>
+        <h2 id="how-title" className="how-title">How the App Works</h2>
       </div>
       <div className="how-body">
-        <h2 id="how-title" className="how-title">How the App Works</h2>
         <img className="how-diagram" src={DIAGRAM_SRC} alt={DIAGRAM_ALT} width={2082} height={902} />
         <RotateHint />
       </div>
