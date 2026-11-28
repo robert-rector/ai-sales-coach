@@ -421,3 +421,33 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
   }
   .rotate-hint svg { width: 29px; height: 24px; flex-shrink: 0; } /* the icon's own 1.22 : 1 shape */
 }
+
+/* Phones turned sideways: the pop-up becomes a full-screen diagram, laid out like the desktop
+   enlarged view (Close at the top left; no heading or Got it). */
+.how-close-bar { display: none; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .how[open] {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+  }
+  .how-close-bar { display: flex; padding: 6px max(12px, env(safe-area-inset-left)); }
+  .how-body {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+    display: flex;
+    padding: 8px max(12px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-bottom));
+  }
+  .how-body > h2,
+  .how-body > .btn { display: none; }
+  .how-diagram { flex: 1; min-height: 0; margin: 0; }
+  .how-diagram img { width: 100%; height: 100%; object-fit: contain; border: none; }
+}

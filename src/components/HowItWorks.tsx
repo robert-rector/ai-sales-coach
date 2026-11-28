@@ -63,6 +63,13 @@ export function HowItWorks({ open, onClose }: { open: boolean; onClose: () => vo
       }}
       aria-labelledby="how-title"
     >
+      {/* Only shown on phones turned sideways (by CSS), where the pop-up becomes a full-screen
+          diagram like the desktop enlarged view: Close at the top left, no heading or Got it. */}
+      <div className="viewer-bar how-close-bar">
+        <button className="btn btn-primary" onClick={onClose}>
+          Close ✕
+        </button>
+      </div>
       {/* Scrolls inside the rounded box, so a scrollbar never squares off the dialog's corners. */}
       <div className="how-body">
         <h2 id="how-title">How this works</h2>
