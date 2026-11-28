@@ -3,8 +3,11 @@ import intro from "@/content/intro.json";
 import type { Scenario } from "../types";
 import { StreamedLines } from "./StreamedLines";
 
-/** How long the avatar and title entrance takes before Alex starts talking. */
-const ENTRANCE_MS = 1600;
+/**
+ * When Alex starts talking: the avatar lands (0.9s), a 1s pause, the title fades in (0.9s),
+ * then another 1s pause. The title's timing is in .intro-title in globals.css.
+ */
+const ENTRANCE_MS = 3800;
 /** How long after the last intro line finishes before Get Started fades in. */
 const BUTTON_DELAY_MS = 1000;
 
