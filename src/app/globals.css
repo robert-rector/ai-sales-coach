@@ -358,6 +358,10 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
   padding: 16px;
 }
 .how-title { text-align: center; margin: 4px 0 12px; }
+/* Bigger on desktop and tablets, where there's room (not phones, upright or sideways). */
+@media (min-width: 761px) and (min-height: 501px) {
+  .how-title { font-size: 28px; margin: 8px 0 16px; }
+}
 .how-diagram {
   display: block;
   flex: 1;
