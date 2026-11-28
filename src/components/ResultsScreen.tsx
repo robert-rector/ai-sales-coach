@@ -14,7 +14,7 @@ interface Props {
   onStartOver: () => void;
 }
 
-/** The end of the course: Alex sums up, then each call's first response and how it compared. */
+/** The end of the course: Alex sums up, then each call's answer (the latest, if they tried again) and how it compared. */
 export function ResultsScreen({ onBack, onStartOver }: Props) {
   const [linesDone, setLinesDone] = useState(false);
   const [ready, setReady] = useState(false);
@@ -29,20 +29,20 @@ export function ResultsScreen({ onBack, onStartOver }: Props) {
 
   const rows = scenarios.map((scenario) => {
     const first = scenario.choices.find((c) => c.id === answers.first[scenario.id]);
-    const last = scenario.choices.find((c) => c.id === answers.last[scenario.id]);
+    // The latest answer is what's shown and judged; sessions from before it was stored fall back to the first.
+    const answer = scenario.choices.find((c) => c.id === answers.last[scenario.id]) ?? first;
     const recommended = scenario.choices.find((c) => c.recommended);
-    // Only mentioned if they went back after the feedback and picked something different.
-    const changedTo = last && first && last.id !== first.id ? last : undefined;
-    return { scenario, first, changedTo, recommended, right: !!first?.recommended };
+    // Their first answer is only mentioned if they went back after the feedback and changed it.
+    const earlier = first && answer && first.id !== answer.id ? first : undefined;
+    return { scenario, answer, earlier, recommended, right: !!answer?.recommended, firstTime: !!first?.recommended };
   });
   const count = rows.filter((r) => r.right).length;
   const total = rows.length;
-  const summary =
-    count === total
-      ? results.summary.all
-      : count === 0
-        ? results.summary.none
-        : results.summary.some.replace("{count}", String(count)).replace("{total}", String(total));
+  const summary = rows.every((r) => r.firstTime)
+    ? results.summary.allFirstTime
+    : count === 0
+      ? results.summary.none
+      : results.summary.some.replace("{count}", String(count)).replace("{total}", String(total));
 
   const coach = scenarios[0].coach;
 
@@ -61,29 +61,23 @@ export function ResultsScreen({ onBack, onStartOver }: Props) {
       </div>
 
       <div className={`results-list reveal ${ready ? "is-visible" : ""}`}>
-        {rows.map(({ scenario, first, changedTo, recommended, right }) => (
+        {rows.map(({ scenario, answer, earlier, recommended, right }) => (
           <div key={scenario.id} className="result-card">
             <div className="result-head">
               <img className="avatar avatar-sm" src={scenario.prospect.avatar} alt="" />
               <span className="result-title">Call with {scenario.prospect.name}</span>
               <span className={`result-badge ${right ? "is-right" : ""}`}>
                 {right && <CheckIcon />}
-                {right ? "Recommended response" : first ? "Not the recommended response" : "Not answered"}
+                {right ? "Recommended response" : answer ? "Not the recommended response" : "Not answered"}
               </span>
             </div>
-            {first && (
+            {answer && (
               <div className={`result-quote ${right ? "is-recommended" : ""}`}>
                 <span className="label">Your answer</span>
-                <p>“{first.text}”</p>
+                <p>“{answer.text}”</p>
               </div>
             )}
-            {changedTo && (
-              <p className="result-note">
-                {changedTo.recommended
-                  ? results.triedAgain.recommended
-                  : results.triedAgain.other.replace("{choice}", changedTo.text)}
-              </p>
-            )}
+            {earlier && <p className="result-note">{results.firstAnswer.replace("{choice}", earlier.text)}</p>}
             {!right && recommended && (
               <div className="result-quote is-recommended">
                 <span className="label">Recommended response</span>

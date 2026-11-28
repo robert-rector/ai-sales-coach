@@ -1,14 +1,11 @@
 {
   "lines": ["Nice work, you’ve finished both calls!"],
   "summary": {
-    "all": "You chose the recommended response first time in every call. That’s the habit to keep: get curious before you pitch.",
-    "some": "You chose the recommended response first time in {count} of {total} calls.",
-    "none": "Neither first response was the recommended one, but that’s exactly what practice is for."
+    "allFirstTime": "You chose the recommended response first time in every call. That’s the habit to keep: get curious before you pitch.",
+    "some": "You ended on the recommended response in {count} of {total} calls.",
+    "none": "None of your answers was the recommended one, but that’s exactly what practice is for."
   },
   "lead": "Here’s how you did in each call:",
-  "triedAgain": {
-    "recommended": "After the feedback, you tried again and chose the recommended response.",
-    "other": "After the feedback, you tried again with “{choice}”"
-  },
+  "firstAnswer": "Your first answer, before the feedback: “{choice}”",
   "tip": "Whatever the objection, the strongest replies acknowledge the concern, then ask a question that gets the prospect talking."
 }
