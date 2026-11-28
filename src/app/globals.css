@@ -370,6 +370,9 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
 /* Phones held upright: the window is only as tall as the diagram plus a hint to turn the phone. */
 @media (orientation: portrait) and (max-width: 760px) {
   .how { height: fit-content; }
+  /* A smaller Close, in proportion with the small diagram. */
+  .how-bar { padding: 8px 10px; }
+  .how-bar .btn { padding: 6px 14px; font-size: 0.85em; }
   .how-body { display: block; flex: none; }
   .how-diagram { height: auto; }
   .rotate-hint {
