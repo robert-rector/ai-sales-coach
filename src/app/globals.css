@@ -379,11 +379,11 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
 
 /* Phones held upright: the window is only as tall as the diagram plus a hint to turn the phone. */
 @media (orientation: portrait) and (max-width: 760px) {
-  .how { height: fit-content; }
+  .how { width: 90vw; height: fit-content; }
   /* A smaller Close, in proportion with the small diagram. */
-  .how-bar { padding: 8px 10px; grid-template-columns: auto 1fr; gap: 8px; }
-  /* Too narrow to centre across the bar, so it centres in the space beside Close. */
-  .how-title { font-size: 17px; }
+  .how-bar { padding: 8px 10px; gap: 6px; }
+  /* Shrinks a little on narrow phones so it stays on one line, centred, clear of Close. */
+  .how-title { font-size: clamp(14px, 4.4vw, 17px); white-space: nowrap; }
   .how-bar .btn { padding: 4.5px 10.5px; font-size: 0.64em; }
   /* Invisible padding around it, so the small button is still easy to tap. */
   .how-bar .btn { position: relative; }
