@@ -252,11 +252,10 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
 .your-choice p { margin: 2px 0 0; font-style: italic; }
 
 .feedback-text { white-space: pre-wrap; margin: 0; }
-.thinking { color: var(--muted); }
-.dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
-@keyframes dots {
-  0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; }
-}
+.thinking { color: var(--muted); display: flex; align-items: center; gap: 4px; }
+/* The ring fills only about half of the GIF's square, so the image is drawn larger than the text
+   (the negative margin stops it making the line taller). */
+.thinking-spinner { width: 30px; height: 30px; margin: -6px 0; flex-shrink: 0; }
 .error { color: var(--danger); }
 .notice { color: var(--muted); }
 

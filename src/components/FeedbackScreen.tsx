@@ -110,7 +110,8 @@ export function FeedbackScreen({ scenario, choice, restore, onBack, onNext, onHo
             <h2>Your Feedback</h2>
             {!failed && !shown && (
               <p className="thinking" role="status">
-                Coach {scenario.coach.name} is thinking<span className="dots" aria-hidden="true" />
+                Coach {scenario.coach.name} is thinking
+                <img className="thinking-spinner" src="/thinking.gif" alt="" width={30} height={30} />
               </p>
             )}
             {status === "error" && (
