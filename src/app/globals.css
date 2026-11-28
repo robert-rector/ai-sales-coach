@@ -116,6 +116,12 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
 .avatar { width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; }
 .avatar-lg { width: 112px; height: 112px; }
 .avatar-sm { width: 50px; height: 50px; } /* the prospect (Sarah, Bill) beside their speech bubble */
+/* Desktop: bigger avatars on the scenario (question) and feedback screens. */
+@media (min-width: 761px) {
+  .screen.question .avatar,
+  .screen.feedback .avatar { width: 80px; height: 80px; }
+  .screen.question .avatar-sm { width: 63px; height: 63px; }
+}
 
 /* Hidden (and not clickable) until it gets .is-visible, then fades in. */
 .reveal {
