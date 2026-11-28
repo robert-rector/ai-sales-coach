@@ -255,7 +255,7 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
 .thinking { color: var(--muted); display: flex; align-items: center; gap: 4px; }
 /* The ring fills only about half of the GIF's square, so the image is drawn larger than the text
    (the negative margin stops it making the line taller). */
-.thinking-spinner { width: 30px; height: 30px; margin: -6px 0; flex-shrink: 0; }
+.thinking-spinner { width: 45px; height: 45px; margin: -13px 0; flex-shrink: 0; }
 .error { color: var(--danger); }
 .notice { color: var(--muted); }
 
