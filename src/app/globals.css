@@ -92,10 +92,14 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
 .btn:disabled { opacity: 0.4; cursor: default; }
 .btn:focus-visible, .choice:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 .btn-primary { background: var(--teal); color: #fff; padding: 10px 22px; font-weight: 600; }
-.btn-primary:hover:not(:disabled) { background: var(--teal-dark); }
+/* Hover styles only where there's a real pointer: phones keep the last-tapped spot "hovered",
+   which would leave whatever appears there next (e.g. a choice) looking selected. */
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) { background: var(--teal-dark); }
+}
 @media (prefers-color-scheme: dark) { .btn-primary { color: #0b1515; } }
 .btn-link { background: none; color: var(--teal); padding: 4px 0; font-weight: 500; }
-.btn-link:hover { text-decoration: underline; }
+@media (hover: hover) { .btn-link:hover { text-decoration: underline; } }
 .btn-ghost {
   display: inline-flex;
   align-items: center;
@@ -223,7 +227,7 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
-.choice:hover:not(:disabled) { background: var(--surface); color: var(--teal-dark); }
+@media (hover: hover) { .choice:hover:not(:disabled) { background: var(--surface); color: var(--teal-dark); } }
 @media (prefers-color-scheme: dark) { .choice { color: #0b1515; } }
 
 .btn-back {
