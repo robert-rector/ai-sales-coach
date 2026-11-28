@@ -121,7 +121,7 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
 @media (min-width: 761px) {
   .screen.question .avatar,
   .screen.feedback .avatar { width: 112px; height: 112px; }
-  .screen.question .avatar-sm { width: 63px; height: 63px; }
+  .screen.question .avatar-sm { width: 95px; height: 95px; }
 }
 
 /* Hidden (and not clickable) until it gets .is-visible, then fades in. */
