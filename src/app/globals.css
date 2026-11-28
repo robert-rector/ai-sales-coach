@@ -9,6 +9,7 @@
   --bg: #f4f8f8;
   --border: #d5e3e3;
   --danger: #b42318;
+  --chart-muted: #b9c8c8; /* de-emphasised bars on the dashboard */
   --radius: 14px;
   color-scheme: light;
 }
@@ -25,6 +26,7 @@
     --bg: #101818;
     --border: #2a3a3a;
     --danger: #f97066;
+    --chart-muted: #4a5f5f;
     color-scheme: dark;
   }
 }
@@ -447,4 +449,77 @@ html:has(dialog.how[open]) { overflow: hidden; }
   .how-bar { padding: 6px max(12px, env(safe-area-inset-left)); }
   .how-title { font-size: min(38px, 5.6vw); }
   .how-body { padding: 8px max(12px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-bottom)); }
+}
+
+/* Learning analytics dashboard (/dashboard) */
+.app.dash { max-width: 960px; }
+a.brand { text-decoration: none; }
+.dash-title { margin: 8px 0 6px; }
+.dash-intro { color: var(--muted); margin: 0 0 24px; max-width: 70ch; }
+.dash-notice { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.dash-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.dash-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.dash-tile-label { font-size: 14px; color: var(--muted); }
+.dash-tile-value { font-size: 30px; font-weight: 600; line-height: 1.2; }
+.dash-tile-note { font-size: 13px; color: var(--muted); }
+.dash-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(18px, 4vw, 28px);
+  margin-bottom: 16px;
+}
+.dash-card h2 { margin: 0 0 2px; }
+.dash-card-sub { color: var(--muted); font-size: 15px; margin: 0 0 18px; }
+.dash-empty { color: var(--muted); margin: 0 0 8px; }
+.dash-bars { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.dash-bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 76px;
+  align-items: center;
+  gap: 14px;
+}
+.dash-bar-name { font-size: 15px; }
+.dash-bar-track { height: 20px; display: flex; align-items: center; }
+/* Thin bar, square at the baseline, rounded at the data end. */
+.dash-bar { display: block; height: 100%; background: var(--chart-muted); border-radius: 0 4px 4px 0; }
+.dash-bar.is-emphasis { background: var(--teal); }
+.dash-bar-figure { font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; color: var(--ink); }
+.dash-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--teal-wash);
+  color: var(--teal-dark);
+  vertical-align: 1px;
+}
+.dash-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 18px; }
+.dash-stats .dash-tile { background: var(--bg); border: none; padding: 12px 14px; }
+.dash-stats .dash-tile-value { font-size: 22px; }
+/* Room for a two-line label in every tile, so the numbers line up across the row. */
+.dash-stats .dash-tile-label { min-height: 3.1em; line-height: 1.55; }
+.dash-table { margin-top: 14px; font-size: 15px; }
+.dash-table summary { cursor: pointer; color: var(--teal); font-weight: 500; }
+.dash-table table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.dash-table th, .dash-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); font-weight: 400; }
+.dash-table thead th { color: var(--muted); font-size: 13px; }
+.dash-table td { font-variant-numeric: tabular-nums; }
+.dash-footer { color: var(--muted); font-size: 14px; margin-top: 24px; }
+.dash-footer a { color: var(--teal); }
+@media (max-width: 760px) {
+  .dash-kpis { grid-template-columns: repeat(2, 1fr); }
+  /* On phones each bar drops under its name. */
+  .dash-bar-row { grid-template-columns: minmax(0, 1fr) 76px; gap: 6px 12px; }
+  .dash-bar-name { grid-column: 1 / -1; }
 }

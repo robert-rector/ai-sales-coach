@@ -1,0 +1,239 @@
+/**
+ * Reads the app's xAPI statements back from the LRS and turns them into the numbers on
+ * /dashboard. Server only (it uses the LRS credentials). Statement shapes are defined in
+ * docs/xapi-statement-design.md; voided statements are left out by the LRS itself.
+ */
+import { scenarios } from "@/scenarios";
+import { COURSE_ID, PROFILE_ID, VERBS, ext, scenarioId as scenarioIri } from "@/lib/xapi";
+import type { Scenario } from "@/types";
+
+const VERB = {
+  initialized: VERBS.initialized.id,
+  answered: VERBS.answered.id,
+  receivedFeedback: VERBS.receivedFeedback.id,
+  completed: VERBS.completed.id,
+};
+/** Most pages of statements to read (500 each), so a huge LRS can't stall the page. */
+const MAX_PAGES = 20;
+
+interface Statement {
+  timestamp?: string;
+  actor?: { account?: { name?: string } };
+  verb: { id: string };
+  object: { id: string };
+  result?: { response?: string; success?: boolean; duration?: string; extensions?: Record<string, unknown> };
+  context?: {
+    registration?: string;
+    contextActivities?: { category?: { id: string }[] };
+    extensions?: Record<string, unknown>;
+  };
+}
+
+export interface ChoiceCount {
+  id: string;
+  text: string;
+  recommended: boolean;
+  count: number;
+}
+
+export interface ScenarioStats {
+  id: string;
+  prospect: string;
+  /** Learners' first answers in each pass, per choice (in the scenario's order). */
+  firstAnswers: ChoiceCount[];
+  firstAnswerTotal: number;
+  /** Share of first answers that were the recommended one (0–1), or null with no answers. */
+  rightFirstTime: number | null;
+  /** Median seconds to choose, for first answers that were / weren't the recommended one. */
+  medianDecision: { recommended: number | null; other: number | null };
+  /** Share of passes that answered this scenario more than once. */
+  triedAgain: number | null;
+  /** Share of answers whose feedback the learner regenerated at least once. */
+  regenerated: number | null;
+}
+
+export interface Dashboard {
+  configured: boolean;
+  /** Set if the LRS couldn't be read. */
+  error?: string;
+  statementCount: number;
+  learners: number;
+  passes: number;
+  /** Passes that completed every scenario. */
+  completedPasses: number;
+  /** Passes reaching each step: started, then each scenario completed, in order. */
+  funnel: { label: string; count: number }[];
+  /** Share of all first answers (every scenario) that were the recommended one. */
+  rightFirstTime: number | null;
+  scenarios: ScenarioStats[];
+  /** Learners with more than one pass: right-first-time on their first pass vs later passes. */
+  repeat: { learners: number; firstPass: number | null; laterPasses: number | null };
+  generatedAt: string;
+}
+
+const ratio = (part: number, whole: number) => (whole > 0 ? part / whole : null);
+
+function median(values: number[]) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/** Seconds in an ISO 8601 duration like "PT1M02.5S", or null. */
+function seconds(duration?: string) {
+  const m = duration?.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?$/);
+  if (!m) return null;
+  return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0);
+}
+
+async function fetchStatements(): Promise<Statement[]> {
+  const { LRS_ENDPOINT, LRS_KEY, LRS_SECRET } = process.env;
+  const endpoint = LRS_ENDPOINT!.replace(/\/?$/, "/");
+  const headers = {
+    Authorization: `Basic ${Buffer.from(`${LRS_KEY}:${LRS_SECRET}`).toString("base64")}`,
+    "X-Experience-API-Version": "1.0.3",
+  };
+  // Every statement the app sends names the course as its object, parent or grouping.
+  let url: string | null =
+    `${endpoint}statements?limit=500&related_activities=true&activity=${encodeURIComponent(COURSE_ID)}`;
+  const all: Statement[] = [];
+  for (let page = 0; url && page < MAX_PAGES; page++) {
+    const res: Response = await fetch(url, { headers, next: { revalidate: 60 } });
+    if (!res.ok) throw new Error(`LRS replied ${res.status}`);
+    const body = (await res.json()) as { statements: Statement[]; more?: string };
+    all.push(...body.statements);
+    url = body.more ? new URL(body.more, endpoint).href : null;
+  }
+  // Only this app's statements (they all carry its profile as a category).
+  return all.filter((s) => s.context?.contextActivities?.category?.some((c) => c.id === PROFILE_ID));
+}
+
+export async function getDashboard(): Promise<Dashboard> {
+  const empty: Dashboard = {
+    configured: false,
+    statementCount: 0,
+    learners: 0,
+    passes: 0,
+    completedPasses: 0,
+    funnel: [],
+    rightFirstTime: null,
+    scenarios: [],
+    repeat: { learners: 0, firstPass: null, laterPasses: null },
+    generatedAt: new Date().toISOString(),
+  };
+  const { LRS_ENDPOINT, LRS_KEY, LRS_SECRET } = process.env;
+  if (!LRS_ENDPOINT || !LRS_KEY || !LRS_SECRET) return empty;
+
+  let statements: Statement[];
+  try {
+    statements = await fetchStatements();
+  } catch (err) {
+    console.error("Could not read the LRS", err);
+    return { ...empty, configured: true, error: "The learning record store couldn’t be reached." };
+  }
+  return { ...summarise(statements), generatedAt: new Date().toISOString() };
+}
+
+function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
+  const reg = (s: Statement) => s.context?.registration ?? "";
+  const attempt = (s: Statement) => Number(s.context?.extensions?.[ext("attempt")] ?? 0);
+  const is = (s: Statement, verb: string) => s.verb.id === verb;
+
+  const learners = new Set(statements.map((s) => s.actor?.account?.name).filter(Boolean)).size;
+  const started = new Set(statements.filter((s) => is(s, VERB.initialized)).map(reg));
+  const completedScenario = (sc: Scenario) =>
+    new Set(statements.filter((s) => is(s, VERB.completed) && s.object.id === scenarioIri(sc)).map(reg));
+  const completedCourse = new Set(
+    statements.filter((s) => is(s, VERB.completed) && s.object.id === COURSE_ID).map(reg),
+  );
+
+  // Funnel: passes that started, then that completed each scenario in turn (and all before it).
+  const funnel = [{ label: "Started", count: started.size }];
+  let reached = new Set(started);
+  for (const sc of scenarios) {
+    const done = completedScenario(sc);
+    reached = new Set([...reached].filter((r) => done.has(r)));
+    funnel.push({ label: `Finished the call with ${sc.prospect.name}`, count: reached.size });
+  }
+
+  const answered = statements.filter((s) => is(s, VERB.answered));
+  const firstAnswers = answered.filter((s) => attempt(s) === 1);
+
+  const perScenario: ScenarioStats[] = scenarios.map((sc) => {
+    const questionId = `${scenarioIri(sc)}/question`;
+    const coachingId = `${scenarioIri(sc)}/coaching`;
+    const firsts = firstAnswers.filter((s) => s.object.id === questionId);
+    const all = answered.filter((s) => s.object.id === questionId);
+    const decision = (recommended: boolean) =>
+      median(
+        firsts
+          .filter((s) => !!s.result?.success === recommended)
+          .map((s) => seconds(s.result?.duration))
+          .filter((n): n is number => n !== null),
+      );
+    // Passes that answered more than once.
+    const answersPerPass = new Map<string, number>();
+    for (const s of all) answersPerPass.set(reg(s), (answersPerPass.get(reg(s)) ?? 0) + 1);
+    const passes = answersPerPass.size;
+    const retried = [...answersPerPass.values()].filter((n) => n > 1).length;
+    // Answers (pass + attempt) whose feedback was regenerated at least once.
+    const regeneratedAnswers = new Set(
+      statements
+        .filter(
+          (s) =>
+            is(s, VERB.receivedFeedback) &&
+            s.object.id === coachingId &&
+            Number(s.result?.extensions?.[ext("generation")] ?? 1) > 1,
+        )
+        .map((s) => `${reg(s)}:${attempt(s)}`),
+    );
+    return {
+      id: sc.id,
+      prospect: sc.prospect.name,
+      firstAnswers: sc.choices.map((c) => ({
+        id: c.id,
+        text: c.text,
+        recommended: !!c.recommended,
+        count: firsts.filter((s) => s.result?.response === c.id).length,
+      })),
+      firstAnswerTotal: firsts.length,
+      rightFirstTime: ratio(firsts.filter((s) => s.result?.success).length, firsts.length),
+      medianDecision: { recommended: decision(true), other: decision(false) },
+      triedAgain: ratio(retried, passes),
+      regenerated: ratio(regeneratedAnswers.size, all.length),
+    };
+  });
+
+  // Learners who played more than once: first pass vs later passes, right first time.
+  // Each learner's passes, oldest first.
+  const passesByLearner = new Map<string, string[]>();
+  const initialized = statements
+    .filter((s) => is(s, VERB.initialized))
+    .sort((a, b) => (a.timestamp ?? "").localeCompare(b.timestamp ?? ""));
+  for (const s of initialized) {
+    const who = s.actor?.account?.name ?? "";
+    const list = passesByLearner.get(who) ?? [];
+    if (!list.includes(reg(s))) list.push(reg(s));
+    passesByLearner.set(who, list);
+  }
+  const repeaters = [...passesByLearner.values()].filter((p) => p.length > 1);
+  const firstPassRegs = new Set(repeaters.map((p) => p[0]));
+  const laterPassRegs = new Set(repeaters.flatMap((p) => p.slice(1)));
+  const rate = (regs: Set<string>) => {
+    const f = firstAnswers.filter((s) => regs.has(reg(s)));
+    return ratio(f.filter((s) => s.result?.success).length, f.length);
+  };
+
+  return {
+    configured: true,
+    statementCount: statements.length,
+    learners,
+    passes: started.size,
+    completedPasses: completedCourse.size,
+    funnel,
+    rightFirstTime: ratio(firstAnswers.filter((s) => s.result?.success).length, firstAnswers.length),
+    scenarios: perScenario,
+    repeat: { learners: repeaters.length, firstPass: rate(firstPassRegs), laterPasses: rate(laterPassRegs) },
+  };
+}

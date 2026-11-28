@@ -4,16 +4,16 @@
  */
 import type { Choice, Scenario } from "@/types";
 
-const BASE = "https://www.robert-rector.com/xapi/ai-sales-coach/";
+export const BASE = "https://www.robert-rector.com/xapi/ai-sales-coach/";
 const iri = (path: string) => BASE + path;
-const ext = (name: string) => iri(`extensions/${name}`);
+export const ext = (name: string) => iri(`extensions/${name}`);
 
-const COURSE_ID = iri("activities/course");
+export const COURSE_ID = iri("activities/course");
 const COURSE_NAME = "AI Sales Coach: Handling Objections";
-const PROFILE_ID = iri("profile");
+export const PROFILE_ID = iri("profile");
 
 const verb = (id: string, display: string) => ({ id, display: { "en-US": display } });
-const VERBS = {
+export const VERBS = {
   initialized: verb("http://adlnet.gov/expapi/verbs/initialized", "initialized"),
   attempted: verb("http://adlnet.gov/expapi/verbs/attempted", "attempted"),
   answered: verb("http://adlnet.gov/expapi/verbs/answered", "answered"),
@@ -63,7 +63,7 @@ const courseActivity = () => ({
   },
 });
 
-const scenarioId = (scenario: Scenario) => iri(`activities/scenarios/${scenario.id}`);
+export const scenarioId = (scenario: Scenario) => iri(`activities/scenarios/${scenario.id}`);
 
 const scenarioActivity = (scenario: Scenario) => ({
   id: scenarioId(scenario),

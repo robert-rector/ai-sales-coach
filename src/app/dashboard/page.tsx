@@ -1,0 +1,208 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getDashboard, type Dashboard } from "@/lib/analytics";
+import { SparkleIcon } from "@/components/SparkleIcon";
+
+export const metadata: Metadata = {
+  title: "Learning Analytics · AI Sales Coach",
+  description: "Live xAPI learning data from the AI Sales Coach.",
+};
+
+/** Read the LRS at most once a minute; visitors in between get the cached page. */
+export const revalidate = 60;
+
+const DESIGN_DOC = "https://github.com/robert-rector/ai-sales-coach/blob/main/docs/xapi-statement-design.md";
+
+const pct = (n: number | null) => (n === null ? "–" : `${Math.round(n * 100)}%`);
+const secs = (n: number | null) => (n === null ? "–" : `${n.toFixed(1)} s`);
+const share = (part: number, whole: number) => (whole > 0 ? part / whole : 0);
+
+function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <div className="dash-tile">
+      <span className="dash-tile-label">{label}</span>
+      <span className="dash-tile-value">{value}</span>
+      {note && <span className="dash-tile-note">{note}</span>}
+    </div>
+  );
+}
+
+/** One row of a bar list: a name, a bar sized to `fraction`, and its figure. */
+function BarRow({ name, fraction, figure, emphasis }: { name: React.ReactNode; fraction: number; figure: string; emphasis: boolean }) {
+  return (
+    <li className="dash-bar-row">
+      <span className="dash-bar-name">{name}</span>
+      <span className="dash-bar-track" aria-hidden="true">
+        <span
+          className={`dash-bar ${emphasis ? "is-emphasis" : ""}`}
+          style={{ width: `${Math.max(fraction * 100, fraction > 0 ? 1.5 : 0)}%` }}
+        />
+      </span>
+      <span className="dash-bar-figure">{figure}</span>
+    </li>
+  );
+}
+
+function TableView({ caption, head, rows }: { caption: string; head: string[]; rows: (string | number)[][] }) {
+  return (
+    <details className="dash-table">
+      <summary>Show as a table</summary>
+      <table>
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr>{head.map((h) => <th key={h} scope="col">{h}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>{r.map((c, j) => (j === 0 ? <th key={j} scope="row">{c}</th> : <td key={j}>{c}</td>))}</tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
+
+function Funnel({ data }: { data: Dashboard }) {
+  const startedCount = data.funnel[0]?.count ?? 0;
+  return (
+    <section className="dash-card">
+      <h2>How far learners get</h2>
+      <p className="dash-card-sub">Passes through the course reaching each step.</p>
+      <ul className="dash-bars">
+        {data.funnel.map((step, i) => (
+          <BarRow
+            key={step.label}
+            name={step.label}
+            fraction={share(step.count, startedCount)}
+            figure={`${step.count}${i > 0 ? ` · ${pct(share(step.count, startedCount))}` : ""}`}
+            emphasis
+          />
+        ))}
+      </ul>
+      <TableView
+        caption="Passes reaching each step"
+        head={["Step", "Passes", "Share of starts"]}
+        rows={data.funnel.map((s) => [s.label, s.count, pct(share(s.count, startedCount))])}
+      />
+    </section>
+  );
+}
+
+function ScenarioCard({ s }: { s: Dashboard["scenarios"][number] }) {
+  return (
+    <section className="dash-card">
+      <h2>Call with {s.prospect}</h2>
+      <p className="dash-card-sub">
+        First answers in each pass{s.firstAnswerTotal ? ` (${s.firstAnswerTotal})` : ""}. The recommended response is in teal.
+      </p>
+      {s.firstAnswerTotal === 0 ? (
+        <p className="dash-empty">No answers yet.</p>
+      ) : (
+        <ul className="dash-bars">
+          {s.firstAnswers.map((c) => (
+            <BarRow
+              key={c.id}
+              name={
+                <>
+                  “{c.text}”{c.recommended && <span className="dash-tag">Recommended</span>}
+                </>
+              }
+              fraction={share(c.count, s.firstAnswerTotal)}
+              figure={`${c.count} · ${pct(share(c.count, s.firstAnswerTotal))}`}
+              emphasis={c.recommended}
+            />
+          ))}
+        </ul>
+      )}
+      <div className="dash-stats">
+        <Tile label="Right first time" value={pct(s.rightFirstTime)} />
+        <Tile label="Time to choose (recommended)" value={secs(s.medianDecision.recommended)} note="median" />
+        <Tile label="Time to choose (other answers)" value={secs(s.medianDecision.other)} note="median" />
+        <Tile label="Tried again" value={pct(s.triedAgain)} note="passes answering more than once" />
+        <Tile label="Regenerated feedback" value={pct(s.regenerated)} note="of answers" />
+      </div>
+      <TableView
+        caption={`First answers in the call with ${s.prospect}`}
+        head={["Response", "Recommended", "First answers", "Share"]}
+        rows={s.firstAnswers.map((c) => [
+          `“${c.text}”`,
+          c.recommended ? "Yes" : "No",
+          c.count,
+          pct(share(c.count, s.firstAnswerTotal)),
+        ])}
+      />
+    </section>
+  );
+}
+
+export default async function DashboardPage() {
+  const data = await getDashboard();
+  const updated = new Date(data.generatedAt).toLocaleString("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "UTC",
+  });
+
+  return (
+    <div className="app dash">
+      <header className="topbar">
+        <Link href="/" className="brand">
+          <SparkleIcon className="brand-icon" />
+          AI Sales Coach
+        </Link>
+      </header>
+
+      <h1 className="dash-title">Learning analytics</h1>
+      <p className="dash-intro">
+        Live xAPI data from every pass through the coach: what learners choose, how quickly, and how far they get.
+        Learners are anonymous. Updated {updated} UTC · {data.statementCount} statements.
+      </p>
+
+      {!data.configured ? (
+        <p className="dash-notice">The learning record store isn’t connected, so there’s no data to show.</p>
+      ) : data.error ? (
+        <p className="dash-notice">{data.error} Please try again in a minute.</p>
+      ) : (
+        <>
+          <div className="dash-kpis">
+            <Tile label="Learners" value={String(data.learners)} />
+            <Tile label="Passes started" value={String(data.passes)} />
+            <Tile
+              label="Finished both calls"
+              value={pct(data.passes ? data.completedPasses / data.passes : null)}
+              note={`${data.completedPasses} of ${data.passes} passes`}
+            />
+            <Tile label="Right first time" value={pct(data.rightFirstTime)} note="across both calls" />
+          </div>
+
+          <Funnel data={data} />
+          {data.scenarios.map((s) => (
+            <ScenarioCard key={s.id} s={s} />
+          ))}
+
+          <section className="dash-card">
+            <h2>Starting over</h2>
+            {data.repeat.learners === 0 ? (
+              <p className="dash-empty">No learner has started over yet.</p>
+            ) : (
+              <>
+                <p className="dash-card-sub">
+                  Right first time for the {data.repeat.learners} learner{data.repeat.learners === 1 ? "" : "s"} who
+                  played more than once.
+                </p>
+                <div className="dash-stats">
+                  <Tile label="First pass" value={pct(data.repeat.firstPass)} />
+                  <Tile label="Later passes" value={pct(data.repeat.laterPasses)} />
+                </div>
+              </>
+            )}
+          </section>
+        </>
+      )}
+
+      <p className="dash-footer">
+        How the data is captured: <a href={DESIGN_DOC}>xAPI statement design</a>.
+      </p>
+    </div>
+  );
+}
