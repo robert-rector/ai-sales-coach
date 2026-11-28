@@ -207,32 +207,9 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
   gap: 12px;
   margin-top: 24px;
 }
-/* The question box is a stage: anything outside it (the grey "wings") is hidden, so choices
-   flying in from off-screen only become visible as they cross into the box. */
-.screen.question { overflow: hidden; }
-/* Hidden until ready, then each choice flies in from off the left edge of the screen in turn,
-   overshoots slightly, rebounds and settles. --i is its place in that order (set in
-   QuestionScreen: rightmost first). Moving left by a full screen width (100vw) puts any choice
-   wholly off-screen, wherever it sits; while waiting its turn it stays parked there. */
+/* Hidden until ready, then the choices fade in together. */
 .choice { opacity: 0; }
-.choices.is-ready .choice {
-  animation: choice-in 1.8s ease-out both;
-  animation-delay: calc(var(--i) * 240ms);
-}
-@keyframes choice-in {
-  0% { opacity: 1; transform: translateX(-100vw); }
-  60% { opacity: 1; transform: translateX(8px); }
-  78% { opacity: 1; transform: translateX(-3px); }
-  90% { opacity: 1; transform: translateX(1px); }
-  100% { opacity: 1; transform: none; }
-}
-/* On phones (where the choices stack), they simply fade in together instead of flying in. */
-@media (max-width: 480px) {
-  .choices.is-ready .choice {
-    animation: choice-fade 0.6s ease both;
-    animation-delay: 0s;
-  }
-}
+.choices.is-ready .choice { animation: choice-fade 0.6s ease both; }
 @keyframes choice-fade { from { opacity: 0; } to { opacity: 1; } }
 .choice {
   font: inherit;

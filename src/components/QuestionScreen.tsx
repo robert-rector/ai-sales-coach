@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import type { Choice, Scenario } from "../types";
 import { BackButton } from "./BackButton";
 import { StreamedLines } from "./StreamedLines";
@@ -50,12 +50,10 @@ export function QuestionScreen({ scenario, onChoose, onBack }: Props) {
       </div>
 
       <div className={`choices ${ready ? "is-ready" : ""}`} role="group" aria-label="Your response">
-        {scenario.choices.map((choice, i) => (
+        {scenario.choices.map((choice) => (
           <button
             key={choice.id}
             className="choice"
-            // Reverse order: the last (rightmost) choice flies in first.
-            style={{ "--i": scenario.choices.length - 1 - i } as CSSProperties}
             onClick={() => onChoose(choice)}
             disabled={!ready}
           >
