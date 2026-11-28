@@ -140,9 +140,9 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
   to { opacity: 1; transform: none; filter: none; }
 }
 
-/* The title fades in 1s after the avatar has landed (its entrance takes 0.9s). Alex starts
+/* The title fades in 0.5s after the avatar has landed (its entrance takes 0.9s). Alex starts
    talking 1s after this fade finishes: keep ENTRANCE_MS in IntroScreen.tsx in step. */
-.intro-title { animation: title-fade 0.9s ease 1.9s both; }
+.intro-title { animation: title-fade 0.9s ease 1.4s both; }
 @keyframes title-fade { from { opacity: 0; } }
 
 /* Intro */

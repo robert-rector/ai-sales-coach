@@ -4,10 +4,10 @@ import type { Scenario } from "../types";
 import { StreamedLines } from "./StreamedLines";
 
 /**
- * When Alex starts talking: the avatar lands (0.9s), a 1s pause, the title fades in (0.9s),
- * then another 1s pause. The title's timing is in .intro-title in globals.css.
+ * When Alex starts talking: the avatar lands (0.9s), a 0.5s pause, the title fades in (0.9s),
+ * then a 1s pause. The title's timing is in .intro-title in globals.css.
  */
-const ENTRANCE_MS = 3800;
+const ENTRANCE_MS = 3300;
 /** How long after the last intro line finishes before Get Started fades in. */
 const BUTTON_DELAY_MS = 1000;
 
