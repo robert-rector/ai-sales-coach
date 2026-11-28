@@ -42,14 +42,11 @@ function useModal(ref: RefObject<HTMLDialogElement | null>, open: boolean) {
 }
 
 /**
- * "How this works": the app diagram, in one dialog that the CSS lays out three ways.
- * - Desktop and tablets: 80% of the window, Close at the top left, the diagram filling the rest.
- * - Phones held upright: a pop-up with a heading, the diagram, a rotate hint and Got it.
- * - Phones turned sideways: like desktop, but full screen.
+ * "How this works": the app diagram with a Close button. Covers 80% of the window; on phones
+ * held upright it adds a hint to turn the phone, and turned sideways it fills the screen.
  */
 export function HowItWorks({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const barRef = useRef<HTMLDivElement>(null);
   useModal(ref, open);
 
   return (
@@ -58,28 +55,20 @@ export function HowItWorks({ open, onClose }: { open: boolean; onClose: () => vo
       className="how"
       onClose={onClose}
       onClick={(e) => {
-        // A click on the dimmed app behind closes it; so does one beside the diagram, in the
-        // layouts with a Close bar (not the upright-phone pop-up, where that's just padding).
+        // A click on the dimmed app behind, or beside the diagram, closes it.
         const target = e.target as Element;
-        const besideDiagram = target.classList.contains("how-body") && barRef.current?.offsetParent != null;
-        if (target === e.currentTarget || besideDiagram) onClose();
+        if (target === e.currentTarget || target.classList.contains("how-body")) onClose();
       }}
-      aria-labelledby="how-title"
+      aria-label="How this works"
     >
-      <div className="how-bar" ref={barRef}>
+      <div className="how-bar">
         <button className="btn btn-primary" onClick={onClose}>
           Close ✕
         </button>
       </div>
-      {/* Scrolls inside the rounded box, so a scrollbar never squares off the dialog's corners. */}
       <div className="how-body">
-        {/* Hidden except in the upright-phone pop-up, but still names the dialog for screen readers. */}
-        <h2 id="how-title">How this works</h2>
         <img className="how-diagram" src={DIAGRAM_SRC} alt={DIAGRAM_ALT} width={2082} height={902} />
         <RotateHint />
-        <button className="btn btn-primary how-done" onClick={onClose}>
-          Got it
-        </button>
       </div>
     </dialog>
   );
