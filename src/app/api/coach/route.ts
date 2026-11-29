@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     chunks = await ai.models.generateContentStream({
       model: COACH_MODEL,
       contents,
-      config: { systemInstruction, temperature: 0.7, abortSignal: request.signal },
+      config: { systemInstruction, abortSignal: request.signal },
     });
   } catch (err) {
     console.error("Gemini request failed", err);

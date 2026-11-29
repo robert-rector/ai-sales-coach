@@ -59,7 +59,7 @@ https://www.robert-rector.com/xapi/ai-sales-coach/
 | `extensions/attempt` | answered, received feedback | Which answer this is in the scenario, within this registration (1 = first try) |
 | `extensions/choice-intent` | answered | The designer's description of the chosen response (from the scenario file) |
 | `extensions/generation` | received feedback | 1 for the first feedback on an answer; 2 or more for each regenerate |
-| `extensions/model` | received feedback | The AI model used, e.g. `gemini-2.5-flash` |
+| `extensions/model` | received feedback | The AI model used, e.g. `gemini-3.5-flash-lite` |
 | `extensions/feedback-text` | received feedback | The AI coach's full feedback |
 | `extensions/latency-ms` | received feedback | Milliseconds from the request until the feedback finished |
 
@@ -199,7 +199,7 @@ The server sends this statement from `/api/coach` once Gemini's stream finishes.
     "response": "defensive_value",
     "extensions": {
       "https://www.robert-rector.com/xapi/ai-sales-coach/extensions/generation": 1,
-      "https://www.robert-rector.com/xapi/ai-sales-coach/extensions/model": "gemini-2.5-flash",
+      "https://www.robert-rector.com/xapi/ai-sales-coach/extensions/model": "gemini-3.5-flash-lite",
       "https://www.robert-rector.com/xapi/ai-sales-coach/extensions/latency-ms": 3840,
       "https://www.robert-rector.com/xapi/ai-sales-coach/extensions/feedback-text": "Jumping to the ROI calculator answers a question Sarah hasn’t asked yet…"
     }

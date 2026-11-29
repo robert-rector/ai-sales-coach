@@ -26,7 +26,7 @@ const minutes = (n: number | null) => {
   return m ? `${m} min ${String(sec).padStart(2, "0")} s` : `${sec} s`;
 };
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-/** "gemini-2.5-flash" → "Gemini 2.5 Flash". */
+/** "gemini-3.5-flash-lite" → "Gemini 3.5 Flash Lite". */
 const modelName = (id: string) =>
   id
     .split("-")

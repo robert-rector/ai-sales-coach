@@ -1,6 +1,6 @@
 import type { Choice, Scenario } from "@/types";
 
-export const COACH_MODEL = "gemini-2.5-flash";
+export const COACH_MODEL = "gemini-3.5-flash-lite";
 
 /** Builds the Gemini request for coaching on one learner choice. Runs on the server only. */
 export function buildCoachingPrompt(scenario: Scenario, choice: Choice) {
@@ -16,7 +16,8 @@ Sentence 3: Give a specific recommendation or a better script.
 Constraints:
 - Speak directly to the learner as "you".
 - Do not introduce yourself or greet the learner. Start immediately with the evaluation.
-- Write plain text only: no markdown, asterisks, bullet points or headings.`;
+- Write plain text only: no markdown, asterisks, bullet points or headings.
+- Put any suggested script in double quotes, written exactly as the learner would say it to the prospect.`;
 
   const contents = `Situation: ${scenario.setup.join(" ")}
 Prospect (${prospect.name}): "${scenario.prospectLine}"
