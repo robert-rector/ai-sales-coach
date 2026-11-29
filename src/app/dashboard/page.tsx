@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getDashboard, type Dashboard } from "@/lib/analytics";
 import { SparkleIcon } from "@/components/SparkleIcon";
+import { CheckIcon } from "@/components/ActionIcons";
 
 export const metadata: Metadata = {
   title: "Learning Analytics · AI Sales Coach",
@@ -102,7 +103,7 @@ function ScenarioCard({ s }: { s: Dashboard["scenarios"][number] }) {
     <section className="dash-card">
       <h2>Call with {s.prospect}</h2>
       <p className="dash-card-sub">
-        First answers in each attempt{s.firstAnswerTotal ? ` (${s.firstAnswerTotal})` : ""}. The recommended response is in teal.
+        First answers in each attempt{s.firstAnswerTotal ? ` (${s.firstAnswerTotal})` : ""}. The correct response is in teal.
       </p>
       {s.firstAnswerTotal === 0 ? (
         <p className="dash-empty">No answers yet.</p>
@@ -113,7 +114,13 @@ function ScenarioCard({ s }: { s: Dashboard["scenarios"][number] }) {
               key={c.id}
               name={
                 <>
-                  “{c.text}”{c.recommended && <span className="dash-tag">Recommended</span>}
+                  “{c.text}”
+                  {c.recommended && (
+                    <span className="dash-tag">
+                      <CheckIcon />
+                      Correct
+                    </span>
+                  )}
                 </>
               }
               fraction={share(c.count, s.firstAnswerTotal)}
@@ -125,14 +132,14 @@ function ScenarioCard({ s }: { s: Dashboard["scenarios"][number] }) {
       )}
       <div className="dash-stats">
         <Tile label="Right first time" value={pct(s.rightFirstTime)} />
-        <Tile label="Time to choose (recommended)" value={secs(s.medianDecision.recommended)} note="median" />
+        <Tile label="Time to choose (correct)" value={secs(s.medianDecision.recommended)} note="median" />
         <Tile label="Time to choose (other answers)" value={secs(s.medianDecision.other)} note="median" />
         <Tile label="Tried again" value={pct(s.triedAgain)} note="attempts with more than one answer" />
         <Tile label="Regenerated feedback" value={pct(s.regenerated)} note="of answers" />
       </div>
       <TableView
         caption={`First answers in the call with ${s.prospect}`}
-        head={["Response", "Recommended", "First answers", "Share"]}
+        head={["Response", "Correct", "First answers", "Share"]}
         rows={s.firstAnswers.map((c) => [
           `“${c.text}”`,
           c.recommended ? "Yes" : "No",

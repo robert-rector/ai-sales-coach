@@ -500,7 +500,9 @@ a.brand { text-decoration: none; }
 .dash-bar.is-emphasis { background: var(--teal); }
 .dash-bar-figure { font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; color: var(--ink); }
 .dash-tag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   margin-left: 8px;
   padding: 1px 8px;
   border-radius: 999px;
@@ -510,6 +512,7 @@ a.brand { text-decoration: none; }
   color: var(--teal-dark);
   vertical-align: 1px;
 }
+.dash-tag .btn-icon { width: 12px; height: 12px; }
 .dash-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 18px; }
 .dash-stats .dash-tile { background: var(--bg); border: none; padding: 12px 14px; }
 .dash-stats .dash-tile-value { font-size: 22px; }
