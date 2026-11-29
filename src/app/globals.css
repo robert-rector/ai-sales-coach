@@ -475,6 +475,7 @@ a.brand { text-decoration: none; }
 .dash-tile-note { font-size: 13px; color: var(--muted); }
 /* In the top row the note sits at the bottom of its tile, whatever height the row grows to. */
 .dash-kpis .dash-tile-note { margin-top: auto; padding-top: 4px; }
+.dash-kpis .dash-tile-label { font-size: 16px; } /* 15% larger than the other tiles' labels */
 .dash-card {
   background: var(--surface);
   border: 1px solid var(--border);
