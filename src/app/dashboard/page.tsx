@@ -184,11 +184,7 @@ export default async function DashboardPage() {
               value={pct(data.passes ? data.completedPasses / data.passes : null)}
               note={<em>({data.completedPasses} of {data.passes} attempts)</em>}
             />
-            <Tile
-              label="Time to finish"
-              value={minutes(data.medianFinishSeconds)}
-              note="median, opening the app to the last call"
-            />
+            <Tile label="Median time to complete" value={minutes(data.medianFinishSeconds)} />
           </div>
 
           <Funnel data={data} />
