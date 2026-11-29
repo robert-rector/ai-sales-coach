@@ -26,7 +26,7 @@ const minutes = (n: number | null) => {
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const share = (part: number, whole: number) => (whole > 0 ? part / whole : 0);
 
-function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
+function Tile({ label, value, note }: { label: string; value: string; note?: React.ReactNode }) {
   return (
     <div className="dash-tile">
       <span className="dash-tile-label">{label}</span>
@@ -182,7 +182,7 @@ export default async function DashboardPage() {
             <Tile
               label="Completion rate"
               value={pct(data.passes ? data.completedPasses / data.passes : null)}
-              note={`${data.completedPasses} of ${data.passes} attempts`}
+              note={<em>({data.completedPasses} of {data.passes} attempts)</em>}
             />
             <Tile
               label="Time to finish"
