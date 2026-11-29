@@ -178,11 +178,7 @@ export default async function DashboardPage() {
         <>
           <div className="dash-kpis">
             <Tile label="Total course attempts" value={String(data.passes)} />
-            <Tile
-              label="Course completions"
-              value={pct(data.passes ? data.completedPasses / data.passes : null)}
-              note={`${data.completedPasses} of ${data.passes} attempts`}
-            />
+            <Tile label="Course completions" value={String(data.completedPasses)} />
             <Tile label="Right first time" value={pct(data.rightFirstTime)} note="across both calls" />
             <Tile
               label="Time to finish"
