@@ -19,7 +19,6 @@ const MAX_PAGES = 20;
 
 interface Statement {
   timestamp?: string;
-  actor?: { account?: { name?: string } };
   verb: { id: string };
   object: { id: string };
   result?: { response?: string; success?: boolean; duration?: string; extensions?: Record<string, unknown> };
@@ -65,8 +64,6 @@ export interface Dashboard {
   /** Set if the LRS couldn't be read. */
   error?: string;
   statementCount: number;
-  /** Learners (distinct anonymous IDs) with at least one started attempt. */
-  learners: number;
   /** Attempts started: the learner clicked Get Started and reached the first call. */
   passes: number;
   /** Passes that completed every scenario. */
@@ -79,8 +76,6 @@ export interface Dashboard {
   rightFirstTime: number | null;
   scenarios: ScenarioStats[];
   ai: AiFeedback;
-  /** Learners with more than one pass: right-first-time on their first pass vs later passes. */
-  repeat: { learners: number; firstPass: number | null; laterPasses: number | null };
   generatedAt: string;
 }
 
@@ -126,7 +121,6 @@ export async function getDashboard(): Promise<Dashboard> {
   const empty: Dashboard = {
     configured: false,
     statementCount: 0,
-    learners: 0,
     passes: 0,
     completedPasses: 0,
     funnel: [],
@@ -134,7 +128,6 @@ export async function getDashboard(): Promise<Dashboard> {
     rightFirstTime: null,
     scenarios: [],
     ai: { responses: 0, regenerated: null, medianSeconds: null },
-    repeat: { learners: 0, firstPass: null, laterPasses: null },
     generatedAt: new Date().toISOString(),
   };
   const { LRS_ENDPOINT, LRS_KEY, LRS_SECRET } = process.env;
@@ -157,10 +150,9 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
 
   // An attempt starts when the learner clicks Get Started and reaches the first call (attempted,
   // first scenario). Opening the app alone (initialized) doesn't count: bots and quick visits do that.
-  const startStatements = statements
-    .filter((s) => is(s, VERB.attempted) && s.object.id === scenarioIri(scenarios[0]))
-    .sort((a, b) => (a.timestamp ?? "").localeCompare(b.timestamp ?? ""));
-  const started = new Set(startStatements.map(reg));
+  const started = new Set(
+    statements.filter((s) => is(s, VERB.attempted) && s.object.id === scenarioIri(scenarios[0])).map(reg),
+  );
   const completedScenario = (sc: Scenario) =>
     new Set(statements.filter((s) => is(s, VERB.completed) && s.object.id === scenarioIri(sc)).map(reg));
   const courseCompletions = statements.filter(
@@ -246,27 +238,9 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
     ),
   };
 
-  // Learners who took the course more than once: first attempt vs later ones, right first time.
-  // Each learner's started attempts, oldest first.
-  const passesByLearner = new Map<string, string[]>();
-  for (const s of startStatements) {
-    const who = s.actor?.account?.name ?? "";
-    const list = passesByLearner.get(who) ?? [];
-    if (!list.includes(reg(s))) list.push(reg(s));
-    passesByLearner.set(who, list);
-  }
-  const repeaters = [...passesByLearner.values()].filter((p) => p.length > 1);
-  const firstPassRegs = new Set(repeaters.map((p) => p[0]));
-  const laterPassRegs = new Set(repeaters.flatMap((p) => p.slice(1)));
-  const rate = (regs: Set<string>) => {
-    const f = firstAnswers.filter((s) => regs.has(reg(s)));
-    return ratio(f.filter((s) => s.result?.success).length, f.length);
-  };
-
   return {
     configured: true,
     statementCount: statements.length,
-    learners: passesByLearner.size,
     passes: started.size,
     completedPasses: completedCourse.size,
     funnel,
@@ -276,6 +250,5 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
     rightFirstTime: ratio(firstAnswers.filter((s) => s.result?.success).length, firstAnswers.length),
     scenarios: perScenario,
     ai,
-    repeat: { learners: repeaters.length, firstPass: rate(firstPassRegs), laterPasses: rate(laterPassRegs) },
   };
 }

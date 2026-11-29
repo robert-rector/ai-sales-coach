@@ -230,25 +230,6 @@ export default async function DashboardPage() {
           ))}
           <AiFeedbackCard ai={data.ai} />
 
-          <section className="dash-card">
-            <h2>Starting over</h2>
-            {data.repeat.learners === 0 ? (
-              <p className="dash-empty">
-                None of the {plural(data.learners, "learner")} has taken the course more than once yet.
-              </p>
-            ) : (
-              <>
-                <p className="dash-card-sub">
-                  {data.repeat.learners} of {plural(data.learners, "learner")} took the course more than once.
-                  Correct on first try, on their first course attempt compared with their later ones:
-                </p>
-                <div className="dash-stats">
-                  <Tile label="First attempt" value={pct(data.repeat.firstPass)} />
-                  <Tile label="Later attempts" value={pct(data.repeat.laterPasses)} />
-                </div>
-              </>
-            )}
-          </section>
         </>
       )}
 
