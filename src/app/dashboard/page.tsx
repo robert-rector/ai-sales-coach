@@ -67,7 +67,7 @@ function Funnel({ data }: { data: Dashboard }) {
   return (
     <section className="dash-card">
       <h2>How far learners get</h2>
-      <p className="dash-card-sub">Passes through the course reaching each step.</p>
+      <p className="dash-card-sub">Course attempts reaching each step.</p>
       <ul className="dash-bars">
         {data.funnel.map((step, i) => (
           <BarRow
@@ -80,8 +80,8 @@ function Funnel({ data }: { data: Dashboard }) {
         ))}
       </ul>
       <TableView
-        caption="Passes reaching each step"
-        head={["Step", "Passes", "Share of starts"]}
+        caption="Course attempts reaching each step"
+        head={["Step", "Attempts", "Share of starts"]}
         rows={data.funnel.map((s) => [s.label, s.count, pct(share(s.count, startedCount))])}
       />
     </section>
@@ -93,7 +93,7 @@ function ScenarioCard({ s }: { s: Dashboard["scenarios"][number] }) {
     <section className="dash-card">
       <h2>Call with {s.prospect}</h2>
       <p className="dash-card-sub">
-        First answers in each pass{s.firstAnswerTotal ? ` (${s.firstAnswerTotal})` : ""}. The recommended response is in teal.
+        First answers in each attempt{s.firstAnswerTotal ? ` (${s.firstAnswerTotal})` : ""}. The recommended response is in teal.
       </p>
       {s.firstAnswerTotal === 0 ? (
         <p className="dash-empty">No answers yet.</p>
@@ -118,7 +118,7 @@ function ScenarioCard({ s }: { s: Dashboard["scenarios"][number] }) {
         <Tile label="Right first time" value={pct(s.rightFirstTime)} />
         <Tile label="Time to choose (recommended)" value={secs(s.medianDecision.recommended)} note="median" />
         <Tile label="Time to choose (other answers)" value={secs(s.medianDecision.other)} note="median" />
-        <Tile label="Tried again" value={pct(s.triedAgain)} note="passes answering more than once" />
+        <Tile label="Tried again" value={pct(s.triedAgain)} note="attempts with more than one answer" />
         <Tile label="Regenerated feedback" value={pct(s.regenerated)} note="of answers" />
       </div>
       <TableView
@@ -154,7 +154,7 @@ export default async function DashboardPage() {
 
       <h1 className="dash-title">Learning analytics</h1>
       <p className="dash-intro">
-        Live xAPI data from every pass through the coach: what learners choose, how quickly, and how far they get.
+        Live xAPI data from every attempt at the course: what learners choose, how quickly, and how far they get.
         Learners are anonymous.
       </p>
       <p className="dash-updated">
@@ -169,11 +169,11 @@ export default async function DashboardPage() {
         <>
           <div className="dash-kpis">
             <Tile label="Learners" value={String(data.learners)} />
-            <Tile label="Passes started" value={String(data.passes)} />
+            <Tile label="Attempts started" value={String(data.passes)} />
             <Tile
               label="Finished both calls"
               value={pct(data.passes ? data.completedPasses / data.passes : null)}
-              note={`${data.completedPasses} of ${data.passes} passes`}
+              note={`${data.completedPasses} of ${data.passes} attempts`}
             />
             <Tile label="Right first time" value={pct(data.rightFirstTime)} note="across both calls" />
           </div>
@@ -191,11 +191,11 @@ export default async function DashboardPage() {
               <>
                 <p className="dash-card-sub">
                   Right first time for the {data.repeat.learners} learner{data.repeat.learners === 1 ? "" : "s"} who
-                  played more than once.
+                  took the course more than once.
                 </p>
                 <div className="dash-stats">
-                  <Tile label="First pass" value={pct(data.repeat.firstPass)} />
-                  <Tile label="Later passes" value={pct(data.repeat.laterPasses)} />
+                  <Tile label="First attempt" value={pct(data.repeat.firstPass)} />
+                  <Tile label="Later attempts" value={pct(data.repeat.laterPasses)} />
                 </div>
               </>
             )}
