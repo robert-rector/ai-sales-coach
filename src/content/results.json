@@ -7,5 +7,6 @@
   },
   "lead": "Here’s how you did in each call:",
   "firstAnswer": "Your first answer, before the feedback: “{choice}”",
-  "tip": "Whatever the objection, the strongest replies acknowledge the concern, then ask a question that gets the prospect talking."
+  "tip": "Whatever the objection, the strongest replies acknowledge the concern, then ask a question that gets the prospect talking.",
+  "dashboard": { "lead": "Curious how other learners answered?", "link": "See the live learning analytics" }
 }

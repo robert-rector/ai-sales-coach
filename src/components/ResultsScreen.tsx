@@ -87,6 +87,12 @@ export function ResultsScreen({ onBack, onStartOver }: Props) {
           </div>
         ))}
         <p className="results-tip">{results.tip}</p>
+        <p className="results-dashboard">
+          {results.dashboard.lead}{" "}
+          <a href="/dashboard" target="_blank" rel="noopener">
+            {results.dashboard.link}
+          </a>
+        </p>
       </div>
 
       <div className="screen-footer">
