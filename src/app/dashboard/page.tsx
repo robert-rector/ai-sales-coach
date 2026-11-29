@@ -15,6 +15,15 @@ const DESIGN_DOC = "https://github.com/robert-rector/ai-sales-coach/blob/main/do
 
 const pct = (n: number | null) => (n === null ? "–" : `${Math.round(n * 100)}%`);
 const secs = (n: number | null) => (n === null ? "–" : `${n.toFixed(1)} s`);
+/** A longer duration, e.g. "2 min 05 s" (or "48 s" under a minute). */
+const minutes = (n: number | null) => {
+  if (n === null) return "–";
+  const total = Math.round(n);
+  const m = Math.floor(total / 60);
+  const sec = total % 60;
+  return m ? `${m} min ${String(sec).padStart(2, "0")} s` : `${sec} s`;
+};
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const share = (part: number, whole: number) => (whole > 0 ? part / whole : 0);
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
@@ -63,7 +72,7 @@ function TableView({ caption, head, rows }: { caption: string; head: string[]; r
 }
 
 function Funnel({ data }: { data: Dashboard }) {
-  const startedCount = data.funnel[0]?.count ?? 0;
+  const openedCount = data.funnel[0]?.count ?? 0;
   return (
     <section className="dash-card">
       <h2>How far learners get</h2>
@@ -73,16 +82,16 @@ function Funnel({ data }: { data: Dashboard }) {
           <BarRow
             key={step.label}
             name={step.label}
-            fraction={share(step.count, startedCount)}
-            figure={`${step.count}${i > 0 ? ` · ${pct(share(step.count, startedCount))}` : ""}`}
+            fraction={share(step.count, openedCount)}
+            figure={`${step.count}${i > 0 ? ` · ${pct(share(step.count, openedCount))}` : ""}`}
             emphasis
           />
         ))}
       </ul>
       <TableView
         caption="Course attempts reaching each step"
-        head={["Step", "Attempts", "Share of starts"]}
-        rows={data.funnel.map((s) => [s.label, s.count, pct(share(s.count, startedCount))])}
+        head={["Step", "Attempts", "Share of app opens"]}
+        rows={data.funnel.map((s) => [s.label, s.count, pct(share(s.count, openedCount))])}
       />
     </section>
   );
@@ -168,14 +177,18 @@ export default async function DashboardPage() {
       ) : (
         <>
           <div className="dash-kpis">
-            <Tile label="Learners" value={String(data.learners)} />
-            <Tile label="Attempts started" value={String(data.passes)} />
+            <Tile label="Attempts started" value={String(data.passes)} note="clicked Get Started" />
             <Tile
               label="Finished both calls"
               value={pct(data.passes ? data.completedPasses / data.passes : null)}
               note={`${data.completedPasses} of ${data.passes} attempts`}
             />
             <Tile label="Right first time" value={pct(data.rightFirstTime)} note="across both calls" />
+            <Tile
+              label="Time to finish"
+              value={minutes(data.medianFinishSeconds)}
+              note="median, opening the app to the last call"
+            />
           </div>
 
           <Funnel data={data} />
@@ -186,12 +199,14 @@ export default async function DashboardPage() {
           <section className="dash-card">
             <h2>Starting over</h2>
             {data.repeat.learners === 0 ? (
-              <p className="dash-empty">No learner has started over yet.</p>
+              <p className="dash-empty">
+                None of the {plural(data.learners, "learner")} has taken the course more than once yet.
+              </p>
             ) : (
               <>
                 <p className="dash-card-sub">
-                  Right first time for the {data.repeat.learners} learner{data.repeat.learners === 1 ? "" : "s"} who
-                  took the course more than once.
+                  {data.repeat.learners} of {plural(data.learners, "learner")} took the course more than once. Right
+                  first time on their first attempt compared with their later ones:
                 </p>
                 <div className="dash-stats">
                   <Tile label="First attempt" value={pct(data.repeat.firstPass)} />
