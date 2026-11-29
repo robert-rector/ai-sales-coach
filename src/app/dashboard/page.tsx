@@ -8,8 +8,8 @@ export const metadata: Metadata = {
   description: "Live xAPI learning data from the AI Sales Coach.",
 };
 
-/** Read the LRS at most once a minute; visitors in between get the cached page. */
-export const revalidate = 60;
+/** Read the LRS fresh on every visit, so new activity shows up straight away. */
+export const dynamic = "force-dynamic";
 
 const DESIGN_DOC = "https://github.com/robert-rector/ai-sales-coach/blob/main/docs/xapi-statement-design.md";
 

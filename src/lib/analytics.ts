@@ -104,7 +104,7 @@ async function fetchStatements(): Promise<Statement[]> {
     `${endpoint}statements?limit=500&related_activities=true&activity=${encodeURIComponent(COURSE_ID)}`;
   const all: Statement[] = [];
   for (let page = 0; url && page < MAX_PAGES; page++) {
-    const res: Response = await fetch(url, { headers, next: { revalidate: 60 } });
+    const res: Response = await fetch(url, { headers, cache: "no-store" });
     if (!res.ok) throw new Error(`LRS replied ${res.status}`);
     const body = (await res.json()) as { statements: Statement[]; more?: string };
     all.push(...body.statements);
