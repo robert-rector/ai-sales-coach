@@ -239,8 +239,8 @@ export default async function DashboardPage() {
             ) : (
               <>
                 <p className="dash-card-sub">
-                  {data.repeat.learners} of {plural(data.learners, "learner")} took the course more than once. Right
-                  first time on their first attempt compared with their later ones:
+                  {data.repeat.learners} of {plural(data.learners, "learner")} took the course more than once.
+                  Correct on first try, on their first course attempt compared with their later ones:
                 </p>
                 <div className="dash-stats">
                   <Tile label="First attempt" value={pct(data.repeat.firstPass)} />
