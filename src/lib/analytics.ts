@@ -40,9 +40,9 @@ export interface ChoiceCount {
 export interface ScenarioStats {
   id: string;
   prospect: string;
-  /** First answers from attempts that completed the call, per choice (in the scenario's order). */
-  firstAnswers: ChoiceCount[];
-  firstAnswerTotal: number;
+  /** Final (latest) answers from attempts that completed the call, per choice (in the scenario's order). */
+  finalAnswers: ChoiceCount[];
+  finalAnswerTotal: number;
   /** Share of first answers that were the recommended one (0–1), or null with no answers. */
   rightFirstTime: number | null;
   /** Median seconds to choose, for first answers that were / weren't the recommended one. */
@@ -179,6 +179,19 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
     const completedHere = completedScenario(sc);
     const firsts = firstAnswers.filter((s) => s.object.id === questionId && completedHere.has(reg(s)));
     const all = answered.filter((s) => s.object.id === questionId);
+    // Each completed attempt's latest answer here: the highest attempt number (then the newest).
+    const latest = new Map<string, Statement>();
+    for (const s of all) {
+      if (!completedHere.has(reg(s))) continue;
+      const prev = latest.get(reg(s));
+      if (
+        !prev ||
+        attempt(s) > attempt(prev) ||
+        (attempt(s) === attempt(prev) && (s.timestamp ?? "") > (prev.timestamp ?? ""))
+      )
+        latest.set(reg(s), s);
+    }
+    const finals = [...latest.values()];
     const decision = (recommended: boolean) =>
       median(
         firsts
@@ -205,13 +218,13 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
     return {
       id: sc.id,
       prospect: sc.prospect.name,
-      firstAnswers: sc.choices.map((c) => ({
+      finalAnswers: sc.choices.map((c) => ({
         id: c.id,
         text: c.text,
         recommended: !!c.recommended,
-        count: firsts.filter((s) => s.result?.response === c.id).length,
+        count: finals.filter((s) => s.result?.response === c.id).length,
       })),
-      firstAnswerTotal: firsts.length,
+      finalAnswerTotal: finals.length,
       rightFirstTime: ratio(firsts.filter((s) => s.result?.success).length, firsts.length),
       medianDecision: { recommended: decision(true), other: decision(false) },
       triedAgain: ratio(retried, passes),

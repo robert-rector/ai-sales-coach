@@ -103,16 +103,16 @@ function ScenarioCard({ s }: { s: Dashboard["scenarios"][number] }) {
     <section className="dash-card">
       <h2>Call with {s.prospect}</h2>
       <p className="dash-card-sub">
-        {s.firstAnswerTotal
-          ? `First answers from the ${plural(s.firstAnswerTotal, "attempt")} that completed this call.`
-          : "First answers in each attempt."}{" "}
+        {s.finalAnswerTotal
+          ? `Final answers from the ${plural(s.finalAnswerTotal, "attempt")} that completed this call (the latest answer, if the learner tried again).`
+          : "Final answers in each attempt."}{" "}
         The correct response is in teal.
       </p>
-      {s.firstAnswerTotal === 0 ? (
+      {s.finalAnswerTotal === 0 ? (
         <p className="dash-empty">No answers yet.</p>
       ) : (
         <ul className="dash-bars">
-          {s.firstAnswers.map((c) => (
+          {s.finalAnswers.map((c) => (
             <BarRow
               key={c.id}
               name={
@@ -126,21 +126,21 @@ function ScenarioCard({ s }: { s: Dashboard["scenarios"][number] }) {
                   )}
                 </>
               }
-              fraction={share(c.count, s.firstAnswerTotal)}
-              figure={`${c.count} · ${pct(share(c.count, s.firstAnswerTotal))}`}
+              fraction={share(c.count, s.finalAnswerTotal)}
+              figure={`${c.count} · ${pct(share(c.count, s.finalAnswerTotal))}`}
               emphasis={c.recommended}
             />
           ))}
         </ul>
       )}
       <TableView
-        caption={`First answers in the call with ${s.prospect}`}
-        head={["Response", "Correct", "First answers", "Share"]}
-        rows={s.firstAnswers.map((c) => [
+        caption={`Final answers in the call with ${s.prospect}`}
+        head={["Response", "Correct", "Final answers", "Share"]}
+        rows={s.finalAnswers.map((c) => [
           `“${c.text}”`,
           c.recommended ? "Yes" : "No",
           c.count,
-          pct(share(c.count, s.firstAnswerTotal)),
+          pct(share(c.count, s.finalAnswerTotal)),
         ])}
       />
       <div className="dash-stats">
