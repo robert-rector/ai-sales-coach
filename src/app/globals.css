@@ -472,7 +472,7 @@ a.brand { text-decoration: none; }
 }
 .dash-tile-label { font-size: 14px; color: var(--muted); }
 .dash-tile-value { font-size: 30px; font-weight: 600; line-height: 1.2; }
-.dash-tile-note { font-size: 13px; color: var(--muted); }
+.dash-tile-note { font-size: 13px; color: var(--muted); font-style: italic; }
 /* In the top row the note sits at the bottom of its tile, whatever height the row grows to. */
 .dash-kpis .dash-tile-note { margin-top: auto; padding-top: 4px; }
 .dash-kpis .dash-tile-label { font-size: 16px; } /* 15% larger than the other tiles' labels */

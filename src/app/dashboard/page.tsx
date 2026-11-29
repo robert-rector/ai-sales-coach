@@ -219,7 +219,7 @@ export default async function DashboardPage() {
             <Tile
               label="Completion rate"
               value={pct(data.passes ? data.completedPasses / data.passes : null)}
-              note={<em>({data.completedPasses} of {data.passes} attempts)</em>}
+              note={`(${data.completedPasses} of ${data.passes} attempts)`}
             />
             <Tile label="Median time to complete" value={minutes(data.medianFinishSeconds)} />
           </div>
