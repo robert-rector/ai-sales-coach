@@ -98,6 +98,28 @@ function Funnel({ data }: { data: Dashboard }) {
   );
 }
 
+function AiFeedbackCard({ ai }: { ai: Dashboard["ai"] }) {
+  return (
+    <section className="dash-card">
+      <h2>AI feedback</h2>
+      <p className="dash-card-sub">
+        Alex’s feedback is written live for every answer
+        {ai.models.length ? ` by ${ai.models.join(", ")}` : ""}, so no two responses are the same. Learners can ask
+        for new feedback if the first version doesn’t help.
+      </p>
+      {ai.responses === 0 ? (
+        <p className="dash-empty">No feedback written yet.</p>
+      ) : (
+        <div className="dash-stats">
+          <Tile label="Feedback responses written" value={String(ai.responses)} note="including new versions" />
+          <Tile label="Asked for new feedback" value={pct(ai.regenerated)} note="of answers" />
+          <Tile label="Time to write feedback" value={secs(ai.medianSeconds)} note="median, full response" />
+        </div>
+      )}
+    </section>
+  );
+}
+
 function ScenarioCard({ s }: { s: Dashboard["scenarios"][number] }) {
   return (
     <section className="dash-card">
@@ -148,7 +170,6 @@ function ScenarioCard({ s }: { s: Dashboard["scenarios"][number] }) {
         <Tile label="Tried again" value={pct(s.triedAgain)} note="attempts with retries" />
         <Tile label="Time to choose (correct response)" value={secs(s.medianDecision.recommended)} note="median" />
         <Tile label="Time to choose (incorrect responses)" value={secs(s.medianDecision.other)} note="median" />
-        <Tile label="Regenerated feedback" value={pct(s.regenerated)} note="of answers" />
       </div>
     </section>
   );
@@ -201,6 +222,7 @@ export default async function DashboardPage() {
           {data.scenarios.map((s) => (
             <ScenarioCard key={s.id} s={s} />
           ))}
+          <AiFeedbackCard ai={data.ai} />
 
           <section className="dash-card">
             <h2>Starting over</h2>

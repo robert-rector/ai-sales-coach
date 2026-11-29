@@ -49,8 +49,17 @@ export interface ScenarioStats {
   medianDecision: { recommended: number | null; other: number | null };
   /** Share of passes that answered this scenario more than once. */
   triedAgain: number | null;
+}
+
+export interface AiFeedback {
+  /** Feedback responses Gemini wrote (every generation, including regenerated ones). */
+  responses: number;
   /** Share of answers whose feedback the learner regenerated at least once. */
   regenerated: number | null;
+  /** Median seconds from the request to the full response being written. */
+  medianSeconds: number | null;
+  /** Models that wrote the feedback, most used first. */
+  models: string[];
 }
 
 export interface Dashboard {
@@ -71,6 +80,7 @@ export interface Dashboard {
   /** Share of all first answers (every scenario) that were the recommended one. */
   rightFirstTime: number | null;
   scenarios: ScenarioStats[];
+  ai: AiFeedback;
   /** Learners with more than one pass: right-first-time on their first pass vs later passes. */
   repeat: { learners: number; firstPass: number | null; laterPasses: number | null };
   generatedAt: string;
@@ -125,6 +135,7 @@ export async function getDashboard(): Promise<Dashboard> {
     medianFinishSeconds: null,
     rightFirstTime: null,
     scenarios: [],
+    ai: { responses: 0, regenerated: null, medianSeconds: null, models: [] },
     repeat: { learners: 0, firstPass: null, laterPasses: null },
     generatedAt: new Date().toISOString(),
   };
@@ -174,7 +185,6 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
 
   const perScenario: ScenarioStats[] = scenarios.map((sc) => {
     const questionId = `${scenarioIri(sc)}/question`;
-    const coachingId = `${scenarioIri(sc)}/coaching`;
     // First answers from attempts that completed this call (answered and received the feedback).
     const completedHere = completedScenario(sc);
     const firsts = firstAnswers.filter((s) => s.object.id === questionId && completedHere.has(reg(s)));
@@ -204,17 +214,6 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
     for (const s of all) answersPerPass.set(reg(s), (answersPerPass.get(reg(s)) ?? 0) + 1);
     const passes = answersPerPass.size;
     const retried = [...answersPerPass.values()].filter((n) => n > 1).length;
-    // Answers (pass + attempt) whose feedback was regenerated at least once.
-    const regeneratedAnswers = new Set(
-      statements
-        .filter(
-          (s) =>
-            is(s, VERB.receivedFeedback) &&
-            s.object.id === coachingId &&
-            Number(s.result?.extensions?.[ext("generation")] ?? 1) > 1,
-        )
-        .map((s) => `${reg(s)}:${attempt(s)}`),
-    );
     return {
       id: sc.id,
       prospect: sc.prospect.name,
@@ -228,9 +227,32 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
       rightFirstTime: ratio(firsts.filter((s) => s.result?.success).length, firsts.length),
       medianDecision: { recommended: decision(true), other: decision(false) },
       triedAgain: ratio(retried, passes),
-      regenerated: ratio(regeneratedAnswers.size, all.length),
     };
   });
+
+  // AI feedback: every response Gemini wrote, and the answers whose feedback was regenerated.
+  const feedback = statements.filter((s) => is(s, VERB.receivedFeedback));
+  const regeneratedAnswers = new Set(
+    feedback
+      .filter((s) => Number(s.result?.extensions?.[ext("generation")] ?? 1) > 1)
+      .map((s) => `${s.object.id}:${reg(s)}:${attempt(s)}`),
+  );
+  const modelCounts = new Map<string, number>();
+  for (const s of feedback) {
+    const m = s.result?.extensions?.[ext("model")];
+    if (typeof m === "string") modelCounts.set(m, (modelCounts.get(m) ?? 0) + 1);
+  }
+  const ai: AiFeedback = {
+    responses: feedback.length,
+    regenerated: ratio(regeneratedAnswers.size, answered.length),
+    medianSeconds: median(
+      feedback
+        .map((s) => s.result?.extensions?.[ext("latency-ms")])
+        .filter((n): n is number => typeof n === "number")
+        .map((n) => n / 1000),
+    ),
+    models: [...modelCounts.entries()].sort((x, y) => y[1] - x[1]).map(([m]) => m),
+  };
 
   // Learners who took the course more than once: first attempt vs later ones, right first time.
   // Each learner's started attempts, oldest first.
@@ -261,6 +283,7 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
     ),
     rightFirstTime: ratio(firstAnswers.filter((s) => s.result?.success).length, firstAnswers.length),
     scenarios: perScenario,
+    ai,
     repeat: { learners: repeaters.length, firstPass: rate(firstPassRegs), laterPasses: rate(laterPassRegs) },
   };
 }
