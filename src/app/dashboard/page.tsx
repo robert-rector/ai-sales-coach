@@ -158,7 +158,7 @@ export default async function DashboardPage() {
         Learners are anonymous.
       </p>
       <p className="dash-updated">
-        Updated {updated} UTC · {data.statementCount} statements
+        Updated {updated} UTC · {data.statementCount} total xAPI statements
       </p>
 
       {!data.configured ? (
