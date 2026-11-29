@@ -121,7 +121,7 @@ function ScenarioCard({ s }: { s: Dashboard["scenarios"][number] }) {
                   {c.recommended && (
                     <span className="dash-tag">
                       <CheckIcon />
-                      Correct
+                      Correct response
                     </span>
                   )}
                 </>
