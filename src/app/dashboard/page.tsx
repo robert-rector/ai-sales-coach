@@ -103,7 +103,10 @@ function ScenarioCard({ s }: { s: Dashboard["scenarios"][number] }) {
     <section className="dash-card">
       <h2>Call with {s.prospect}</h2>
       <p className="dash-card-sub">
-        First answers in each attempt{s.firstAnswerTotal ? ` (${s.firstAnswerTotal})` : ""}. The correct response is in teal.
+        {s.firstAnswerTotal
+          ? `First answers from the ${plural(s.firstAnswerTotal, "attempt")} that answered this call.`
+          : "First answers in each attempt."}{" "}
+        The correct response is in teal.
       </p>
       {s.firstAnswerTotal === 0 ? (
         <p className="dash-empty">No answers yet.</p>
