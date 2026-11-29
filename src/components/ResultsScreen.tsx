@@ -94,6 +94,7 @@ export function ResultsScreen({ onBack, onStartOver }: Props) {
             <a href="/dashboard" target="_blank" rel="noopener">
               {results.dashboard.link}
             </a>
+            .
           </span>
         </p>
       </div>

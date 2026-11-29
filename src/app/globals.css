@@ -347,9 +347,9 @@ h2 { font-size: 20px; font-weight: 600; color: var(--teal); margin: 0 0 8px; }
 .result-quote p { margin: 2px 0 0; font-style: italic; }
 .result-note { margin: 10px 0 0 18px; font-size: 14px; color: var(--muted); }
 .results-tip { margin: 6px 0 0; }
-.results-dashboard { margin: 12px 0 0; color: var(--muted); display: flex; align-items: center; gap: 10px; }
-.results-dashboard-icon { width: 24px; height: 24px; flex-shrink: 0; color: var(--teal); }
-.results-dashboard a { color: var(--teal); }
+.results-dashboard { margin: 14px 0 0; color: var(--muted); display: flex; align-items: center; gap: 12px; font-size: 1.07em; }
+.results-dashboard-icon { width: 30px; height: 30px; flex-shrink: 0; color: var(--teal); }
+.results-dashboard a { color: var(--teal); white-space: nowrap; }
 .help-icon-circle { fill: var(--teal-dark); }
 .help-icon-mark { stroke: var(--surface); }
 .help-icon-dot { fill: var(--surface); }
