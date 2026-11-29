@@ -58,8 +58,6 @@ export interface AiFeedback {
   regenerated: number | null;
   /** Median seconds from the request to the full response being written. */
   medianSeconds: number | null;
-  /** Models that wrote the feedback, most used first. */
-  models: string[];
 }
 
 export interface Dashboard {
@@ -135,7 +133,7 @@ export async function getDashboard(): Promise<Dashboard> {
     medianFinishSeconds: null,
     rightFirstTime: null,
     scenarios: [],
-    ai: { responses: 0, regenerated: null, medianSeconds: null, models: [] },
+    ai: { responses: 0, regenerated: null, medianSeconds: null },
     repeat: { learners: 0, firstPass: null, laterPasses: null },
     generatedAt: new Date().toISOString(),
   };
@@ -237,11 +235,6 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
       .filter((s) => Number(s.result?.extensions?.[ext("generation")] ?? 1) > 1)
       .map((s) => `${s.object.id}:${reg(s)}:${attempt(s)}`),
   );
-  const modelCounts = new Map<string, number>();
-  for (const s of feedback) {
-    const m = s.result?.extensions?.[ext("model")];
-    if (typeof m === "string") modelCounts.set(m, (modelCounts.get(m) ?? 0) + 1);
-  }
   const ai: AiFeedback = {
     responses: feedback.length,
     regenerated: ratio(regeneratedAnswers.size, answered.length),
@@ -251,7 +244,6 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
         .filter((n): n is number => typeof n === "number")
         .map((n) => n / 1000),
     ),
-    models: [...modelCounts.entries()].sort((x, y) => y[1] - x[1]).map(([m]) => m),
   };
 
   // Learners who took the course more than once: first attempt vs later ones, right first time.

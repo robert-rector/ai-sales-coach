@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getDashboard, type Dashboard } from "@/lib/analytics";
 import { SparkleIcon } from "@/components/SparkleIcon";
 import { CheckIcon } from "@/components/ActionIcons";
+import { COACH_MODEL } from "@/lib/prompt";
 
 export const metadata: Metadata = {
   title: "Learning Analytics · AI Sales Coach",
@@ -109,8 +110,7 @@ function AiFeedbackCard({ ai }: { ai: Dashboard["ai"] }) {
     <section className="dash-card">
       <h2>AI feedback</h2>
       <p className="dash-card-sub">
-        Alex’s feedback is written live for every answer
-        {ai.models.length ? ` by Google’s ${ai.models.map(modelName).join(", ")}` : ""}, so no two responses are the same. Learners can ask
+        Alex’s feedback is written live for every answer by Google’s {modelName(COACH_MODEL)}, so no two responses are the same. Learners can ask
         for new feedback if the first version doesn’t help.
       </p>
       {ai.responses === 0 ? (
