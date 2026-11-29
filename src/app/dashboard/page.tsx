@@ -144,10 +144,10 @@ function ScenarioCard({ s }: { s: Dashboard["scenarios"][number] }) {
         ])}
       />
       <div className="dash-stats">
-        <Tile label="Right first time" value={pct(s.rightFirstTime)} />
+        <Tile label="Correct on first try" value={pct(s.rightFirstTime)} />
+        <Tile label="Tried again" value={pct(s.triedAgain)} note="attempts with more than one answer" />
         <Tile label="Time to choose (correct)" value={secs(s.medianDecision.recommended)} note="median" />
         <Tile label="Time to choose (other answers)" value={secs(s.medianDecision.other)} note="median" />
-        <Tile label="Tried again" value={pct(s.triedAgain)} note="attempts with more than one answer" />
         <Tile label="Regenerated feedback" value={pct(s.regenerated)} note="of answers" />
       </div>
     </section>
