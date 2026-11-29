@@ -90,7 +90,7 @@ function Funnel({ data }: { data: Dashboard }) {
       </ul>
       <TableView
         caption="Course attempts reaching each step"
-        head={["Step", "Attempts", "Share of starts"]}
+        head={["Step", "Attempts", "Share of attempts"]}
         rows={data.funnel.map((s) => [s.label, s.count, pct(share(s.count, startedCount))])}
       />
     </section>
