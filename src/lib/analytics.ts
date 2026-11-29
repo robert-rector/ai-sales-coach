@@ -165,7 +165,7 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
   for (const sc of scenarios) {
     const done = completedScenario(sc);
     reached = new Set([...reached].filter((r) => done.has(r)));
-    funnel.push({ label: `Finished the call with ${sc.prospect.name}`, count: reached.size });
+    funnel.push({ label: `Completed the call with ${sc.prospect.name}`, count: reached.size });
   }
   funnel.push({ label: "Completed course", count: completedCourse.size });
 
