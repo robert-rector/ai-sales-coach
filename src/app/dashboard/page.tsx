@@ -180,8 +180,9 @@ export default async function DashboardPage() {
             <Tile label="Total course attempts" value={String(data.passes)} />
             <Tile label="Course completions" value={String(data.completedPasses)} />
             <Tile
-              label="Course completion percentage"
+              label="Completion rate"
               value={pct(data.passes ? data.completedPasses / data.passes : null)}
+              note={`${data.completedPasses} of ${data.passes} attempts`}
             />
             <Tile
               label="Time to finish"
