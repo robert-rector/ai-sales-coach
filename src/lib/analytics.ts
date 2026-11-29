@@ -159,8 +159,11 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
   );
   const completedCourse = new Set(courseCompletions.map(reg));
 
-  // Funnel: started, then completed each scenario in turn (and all before it).
-  const funnel = [{ label: "Started", count: started.size }];
+  // Funnel: started, completed the course, then completed each scenario in turn (and all before it).
+  const funnel = [
+    { label: "Started an attempt", count: started.size },
+    { label: "Completed course", count: completedCourse.size },
+  ];
   let reached = new Set(started);
   for (const sc of scenarios) {
     const done = completedScenario(sc);
