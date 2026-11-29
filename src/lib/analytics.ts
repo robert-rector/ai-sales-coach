@@ -40,7 +40,7 @@ export interface ChoiceCount {
 export interface ScenarioStats {
   id: string;
   prospect: string;
-  /** Learners' first answers in each pass, per choice (in the scenario's order). */
+  /** First answers from attempts that completed the call, per choice (in the scenario's order). */
   firstAnswers: ChoiceCount[];
   firstAnswerTotal: number;
   /** Share of first answers that were the recommended one (0–1), or null with no answers. */
@@ -175,7 +175,9 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
   const perScenario: ScenarioStats[] = scenarios.map((sc) => {
     const questionId = `${scenarioIri(sc)}/question`;
     const coachingId = `${scenarioIri(sc)}/coaching`;
-    const firsts = firstAnswers.filter((s) => s.object.id === questionId);
+    // First answers from attempts that completed this call (answered and received the feedback).
+    const completedHere = completedScenario(sc);
+    const firsts = firstAnswers.filter((s) => s.object.id === questionId && completedHere.has(reg(s)));
     const all = answered.filter((s) => s.object.id === questionId);
     const decision = (recommended: boolean) =>
       median(
