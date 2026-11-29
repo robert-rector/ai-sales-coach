@@ -155,7 +155,10 @@ export default async function DashboardPage() {
       <h1 className="dash-title">Learning analytics</h1>
       <p className="dash-intro">
         Live xAPI data from every pass through the coach: what learners choose, how quickly, and how far they get.
-        Learners are anonymous. Updated {updated} UTC · {data.statementCount} statements.
+        Learners are anonymous.
+      </p>
+      <p className="dash-updated">
+        Updated {updated} UTC · {data.statementCount} statements
       </p>
 
       {!data.configured ? (

@@ -455,7 +455,8 @@ html:has(dialog.how[open]) { overflow: hidden; }
 .app.dash { max-width: 960px; }
 a.brand { text-decoration: none; }
 .dash-title { margin: 8px 0 6px; }
-.dash-intro { color: var(--muted); margin: 0 0 24px; max-width: 70ch; }
+.dash-intro { color: var(--muted); margin: 0 0 8px; max-width: 70ch; }
+.dash-updated { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
 .dash-notice { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
 .dash-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
 .dash-tile {
