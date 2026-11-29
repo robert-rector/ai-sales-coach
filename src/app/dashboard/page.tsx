@@ -25,6 +25,12 @@ const minutes = (n: number | null) => {
   return m ? `${m} min ${String(sec).padStart(2, "0")} s` : `${sec} s`;
 };
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+/** "gemini-2.5-flash" → "Gemini 2.5 Flash". */
+const modelName = (id: string) =>
+  id
+    .split("-")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
 const share = (part: number, whole: number) => (whole > 0 ? part / whole : 0);
 
 function Tile({ label, value, note }: { label: string; value: string; note?: React.ReactNode }) {
@@ -104,7 +110,7 @@ function AiFeedbackCard({ ai }: { ai: Dashboard["ai"] }) {
       <h2>AI feedback</h2>
       <p className="dash-card-sub">
         Alex’s feedback is written live for every answer
-        {ai.models.length ? ` by ${ai.models.join(", ")}` : ""}, so no two responses are the same. Learners can ask
+        {ai.models.length ? ` by Google’s ${ai.models.map(modelName).join(", ")}` : ""}, so no two responses are the same. Learners can ask
         for new feedback if the first version doesn’t help.
       </p>
       {ai.responses === 0 ? (
