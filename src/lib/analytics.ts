@@ -159,17 +159,15 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
   );
   const completedCourse = new Set(courseCompletions.map(reg));
 
-  // Funnel: started, completed the course, then completed each scenario in turn (and all before it).
-  const funnel = [
-    { label: "Started an attempt", count: started.size },
-    { label: "Completed course", count: completedCourse.size },
-  ];
+  // Funnel: started, completed each scenario in turn (and all before it), then the course.
+  const funnel = [{ label: "Started an attempt", count: started.size }];
   let reached = new Set(started);
   for (const sc of scenarios) {
     const done = completedScenario(sc);
     reached = new Set([...reached].filter((r) => done.has(r)));
     funnel.push({ label: `Finished the call with ${sc.prospect.name}`, count: reached.size });
   }
+  funnel.push({ label: "Completed course", count: completedCourse.size });
 
   const answered = statements.filter((s) => is(s, VERB.answered));
   const firstAnswers = answered.filter((s) => attempt(s) === 1);
