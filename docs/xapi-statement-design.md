@@ -65,7 +65,7 @@ https://www.robert-rector.com/xapi/ai-sales-coach/
 
 ## Statements
 
-Learners send five kinds of statement in one pass through the course:
+Learners send five kinds of statement in one attempt at the course:
 
 | # | Statement | When | Sent from |
 |---|---|---|---|
@@ -83,7 +83,9 @@ These moments are deliberately not tracked:
 
 ### Registration
 
-A **registration** (a UUID) groups everything from one pass through the course. It's created when the app opens and kept in `sessionStorage`, so a refresh continues the same registration while a new tab or visit starts a new one. Every statement carries it in `context.registration`.
+A **registration** (a UUID) groups everything from one attempt at the course. It's created when the app opens and kept in `sessionStorage`, so a refresh continues the same registration while a new tab or visit starts a new one, as does **Start over** on the results screen. Every statement carries it in `context.registration`.
+
+**Two meanings of "attempt".** A *course attempt* is one registration; the dashboard's "attempts" are registrations. The `attempt` extension is something else: which answer this is within one scenario, inside a single registration. Going Back and answering again makes it 2 without starting a new course attempt.
 
 ### 1. initialized: course
 
@@ -175,7 +177,7 @@ This is the core statement. The question is a standard `choice` interaction, and
 
 - **`success`**: whether the response is the scenario's recommended one (see [Recommended responses](#recommended-responses)).
 - **`duration`**: time from when the choices became clickable to the click. It doesn't count the scripted lines that play first, so it measures decision time only.
-- **`attempt`**: on a second pass, after Back and choosing again, this is 2. That is what separates first-try judgement from trial and error.
+- **`attempt`**: on a second answer, after going Back and choosing again, this is 2. That is what separates first-try judgement from trial and error.
 
 There is no `score`. With one recommended answer per scenario, `success` says everything a score would.
 
