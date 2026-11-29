@@ -473,6 +473,8 @@ a.brand { text-decoration: none; }
 .dash-tile-label { font-size: 14px; color: var(--muted); }
 .dash-tile-value { font-size: 30px; font-weight: 600; line-height: 1.2; }
 .dash-tile-note { font-size: 13px; color: var(--muted); }
+/* In the top row the note sits at the bottom of its tile, whatever height the row grows to. */
+.dash-kpis .dash-tile-note { margin-top: auto; padding-top: 4px; }
 .dash-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -522,6 +524,8 @@ a.brand { text-decoration: none; }
 .dash-footer a { color: var(--teal); }
 @media (max-width: 760px) {
   .dash-kpis { grid-template-columns: repeat(2, 1fr); }
+  /* Smaller on phones, and never split across lines (e.g. "1 min 05 s"). */
+  .dash-kpis .dash-tile-value { font-size: 24px; white-space: nowrap; }
   /* On phones each bar drops under its name. */
   .dash-bar-row { grid-template-columns: minmax(0, 1fr) 76px; gap: 6px 12px; }
   .dash-bar-name { grid-column: 1 / -1; }
