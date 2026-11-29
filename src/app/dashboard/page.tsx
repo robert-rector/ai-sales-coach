@@ -104,7 +104,7 @@ function ScenarioCard({ s }: { s: Dashboard["scenarios"][number] }) {
       <h2>Call with {s.prospect}</h2>
       <p className="dash-card-sub">
         {s.finalAnswerTotal
-          ? `Final answers from the ${plural(s.finalAnswerTotal, "attempt")} that completed this call (the latest answer, if the learner tried again).`
+          ? `Final answers from the ${plural(s.finalAnswerTotal, "attempt")} that completed this call.`
           : "Final answers in each attempt."}{" "}
         The correct response is in teal.
       </p>
