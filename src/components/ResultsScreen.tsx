@@ -3,7 +3,7 @@ import results from "@/content/results.json";
 import { scenarios } from "@/scenarios";
 import { answers as readAnswers } from "@/lib/tracking";
 import { BackButton } from "./BackButton";
-import { CheckIcon } from "./ActionIcons";
+import { CheckIcon, DashboardIcon } from "./ActionIcons";
 import { StreamedLines } from "./StreamedLines";
 
 /** How long after Alex finishes talking before the results cards fade in. */
@@ -88,10 +88,13 @@ export function ResultsScreen({ onBack, onStartOver }: Props) {
         ))}
         <p className="results-tip">{results.tip}</p>
         <p className="results-dashboard">
-          {results.dashboard.lead}{" "}
-          <a href="/dashboard" target="_blank" rel="noopener">
-            {results.dashboard.link}
-          </a>
+          <DashboardIcon className="results-dashboard-icon" />
+          <span>
+            {results.dashboard.lead}{" "}
+            <a href="/dashboard" target="_blank" rel="noopener">
+              {results.dashboard.link}
+            </a>
+          </span>
         </p>
       </div>
 

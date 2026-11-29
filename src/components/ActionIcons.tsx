@@ -61,3 +61,19 @@ export function HelpIcon() {
     </svg>
   );
 }
+
+/** A filled rounded square with three rising bars cut out of it: the analytics dashboard. */
+export function DashboardIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        fill="currentColor"
+        fillRule="evenodd"
+        d="M5 0h14a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5z
+           M5.5 13.5a1.5 1.5 0 0 1 3 0V18h-3z
+           M10.5 9.5a1.5 1.5 0 0 1 3 0V18h-3z
+           M15.5 6.5a1.5 1.5 0 0 1 3 0V18h-3z"
+      />
+    </svg>
+  );
+}
