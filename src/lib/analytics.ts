@@ -64,7 +64,7 @@ export interface Dashboard {
   passes: number;
   /** Passes that completed every scenario. */
   completedPasses: number;
-  /** Attempts reaching each step: opened the app, started, then each scenario completed, in order. */
+  /** Attempts reaching each step: started, then each scenario completed, in order. */
   funnel: { label: string; count: number }[];
   /** Median seconds from opening the app to finishing the last call, for finished attempts. */
   medianFinishSeconds: number | null;
@@ -146,9 +146,8 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
   const attempt = (s: Statement) => Number(s.context?.extensions?.[ext("attempt")] ?? 0);
   const is = (s: Statement, verb: string) => s.verb.id === verb;
 
-  // An attempt "opens" when the app loads (initialized) and "starts" when the learner clicks
-  // Get Started and reaches the first call (attempted, first scenario).
-  const opened = new Set(statements.filter((s) => is(s, VERB.initialized)).map(reg));
+  // An attempt starts when the learner clicks Get Started and reaches the first call (attempted,
+  // first scenario). Opening the app alone (initialized) doesn't count: bots and quick visits do that.
   const startStatements = statements
     .filter((s) => is(s, VERB.attempted) && s.object.id === scenarioIri(scenarios[0]))
     .sort((a, b) => (a.timestamp ?? "").localeCompare(b.timestamp ?? ""));
@@ -160,11 +159,8 @@ function summarise(statements: Statement[]): Omit<Dashboard, "generatedAt"> {
   );
   const completedCourse = new Set(courseCompletions.map(reg));
 
-  // Funnel: opened the app, started, then completed each scenario in turn (and all before it).
-  const funnel = [
-    { label: "Opened the app", count: opened.size },
-    { label: "Started", count: started.size },
-  ];
+  // Funnel: started, then completed each scenario in turn (and all before it).
+  const funnel = [{ label: "Started", count: started.size }];
   let reached = new Set(started);
   for (const sc of scenarios) {
     const done = completedScenario(sc);

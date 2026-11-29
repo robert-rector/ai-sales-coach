@@ -72,7 +72,7 @@ function TableView({ caption, head, rows }: { caption: string; head: string[]; r
 }
 
 function Funnel({ data }: { data: Dashboard }) {
-  const openedCount = data.funnel[0]?.count ?? 0;
+  const startedCount = data.funnel[0]?.count ?? 0;
   return (
     <section className="dash-card">
       <h2>How far learners get</h2>
@@ -82,16 +82,16 @@ function Funnel({ data }: { data: Dashboard }) {
           <BarRow
             key={step.label}
             name={step.label}
-            fraction={share(step.count, openedCount)}
-            figure={`${step.count}${i > 0 ? ` · ${pct(share(step.count, openedCount))}` : ""}`}
+            fraction={share(step.count, startedCount)}
+            figure={`${step.count}${i > 0 ? ` · ${pct(share(step.count, startedCount))}` : ""}`}
             emphasis
           />
         ))}
       </ul>
       <TableView
         caption="Course attempts reaching each step"
-        head={["Step", "Attempts", "Share of app opens"]}
-        rows={data.funnel.map((s) => [s.label, s.count, pct(share(s.count, openedCount))])}
+        head={["Step", "Attempts", "Share of starts"]}
+        rows={data.funnel.map((s) => [s.label, s.count, pct(share(s.count, startedCount))])}
       />
     </section>
   );
