@@ -528,7 +528,7 @@ a.brand { text-decoration: none; }
 .dash-table thead th { color: var(--muted); font-size: 13px; }
 .dash-table td { font-variant-numeric: tabular-nums; }
 .dash-footer { color: var(--muted); font-size: 14px; margin-top: 24px; }
-.dash-footer a { color: var(--teal); }
+.dash-footer a, .dash-intro a { color: var(--teal); }
 @media (max-width: 760px) {
   .dash-kpis { grid-template-columns: repeat(2, 1fr); }
   /* Smaller on phones, and never split across lines (e.g. "1 min 05 s"). */
