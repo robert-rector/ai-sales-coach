@@ -200,7 +200,7 @@ export default async function DashboardPage() {
 
       <h1 className="dash-title">Learning analytics</h1>
       <p className="dash-intro">
-        Live xAPI data from every attempt of <Link href="/">the course</Link>: what learners choose, how quickly, and how far they get.
+        Live xAPI data from every attempt of <a href="/" target="_blank" rel="noopener">the course</a>: what learners choose, how quickly, and how far they get.
         Learners are anonymous.
       </p>
       <p className="dash-updated">
